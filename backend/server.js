@@ -3146,7 +3146,7 @@ app.post('/api/payment/verify-apple', paymentLimiter, authenticateToken, async (
 
   const txId = String(transaction_id || `apple_tx_${Date.now()}`).replace(/[^a-zA-Z0-9_\-]/g, '');
   const orderId = `apple_${txId}`;
-  const parsedAmount = (Number(amount) > 0 && Number.isFinite(Number(amount))) ? Number(amount) : 499;
+  const parsedAmount = (Number(amount) > 0 && Number.isFinite(Number(amount))) ? Number(amount) : 699;
 
   try {
     if (!(isDev && receipt_data === 'mock_apple_receipt')) {

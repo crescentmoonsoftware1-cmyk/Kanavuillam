@@ -115,7 +115,7 @@ class _SecurePaymentScreenState extends State<SecurePaymentScreen> {
             transactionId: purchase.purchaseID ??
                 'apple_${DateTime.now().millisecondsSinceEpoch}',
             productId: purchase.productID,
-            amount: _appleProduct?.rawPrice ?? 499,
+            amount: _appleProduct?.rawPrice ?? 699,
           );
           if (purchase.pendingCompletePurchase) {
             await InAppPurchase.instance.completePurchase(purchase);
@@ -126,7 +126,7 @@ class _SecurePaymentScreenState extends State<SecurePaymentScreen> {
               context,
               MaterialPageRoute(
                 builder: (context) => PaymentSuccessScreen(
-                  amount: _appleProduct?.rawPrice ?? 499,
+                  amount: _appleProduct?.rawPrice ?? 699,
                   transactionId: purchase.purchaseID ?? 'IAP-${DateTime.now().millisecondsSinceEpoch}',
                   paymentMethod: 'Apple In-App Purchase',
                   onFinish: widget.onFinish,
@@ -827,7 +827,7 @@ class _SecurePaymentScreenState extends State<SecurePaymentScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 _isIOS
-                                    ? (_appleProduct?.price ?? '₹499')
+                                    ? (_appleProduct?.price ?? '₹699')
                                     : (_promoApplied
                                         ? '₹${(_discountedAmount ?? 0).toInt()}'
                                         : '₹${widget.amount.toInt()}'),

@@ -11,10 +11,11 @@ By using Kanavu Illam (the “Service”) you accept these Terms and our Privacy
 Kanavu Illam is an automated planning aid offering floor plan reading, 3D visualization, Vastu scoring and preliminary cost and structural estimates for Ground Floor plans only. It is not professional engineering, architectural or legal advice. Reports do not replace licensed civil engineers, soil tests or municipal approvals. Computer vision may misread plans or dimensions, and Vastu scores are for cultural reference only. Always verify with a licensed professional before building. Use of any report is at your own risk.
 
 3. Pricing and No-Refund Policy
-• Fee: ₹500 per project upload (Ground Floor plan), inclusive of taxes, displayed before payment. We may change prices for future purchases.
-• No cash refunds: the fee covers immediate server processing and PDF compilation. All payments are non-refundable once analysis begins.
-• Technical failure: if a verified technical error on our side prevents report delivery, email support@kanavuillam.in within 7 days with your Order ID for one free re-processing of the same plan.
-• Duplicate or incorrect charges: contact us with your Order ID; any amount found to be wrongly charged will be reversed to your original payment method.
+• Fee: The applicable fee per project is displayed in the app prior to checkout, inclusive of applicable taxes. We may change prices for future purchases.
+• Payment Processing (iOS vs. Android/Web): Purchases on iOS devices are billed via your Apple ID through Apple In-App Purchase (StoreKit). Purchases on Android and Web are processed via Razorpay.
+• No cash refunds: the fee covers immediate server processing and PDF compilation. All payments are non-refundable once analysis begins, except as required by applicable law or platform rules.
+• Platform Refunds & Technical Failure: For iOS (Apple In-App Purchase) orders, all refund requests are managed directly by Apple via reportaproblem.apple.com. For Android and Web purchases, refunds and billing issues are handled via Razorpay and support@kanavuillam.in — if a verified technical error on our side prevents report delivery, email support@kanavuillam.in within 7 days with your Order ID for one free re-processing of the same plan.
+• Duplicate or incorrect charges: for Android/Web transactions, contact us with your Order ID; any amount found to be wrongly charged will be reversed to your original payment method. For iOS transactions, request a refund through reportaproblem.apple.com.
 
 4. User Responsibility Before Download
 Because our system enforces strict data privacy and automatically purges all computational results within 24 hours, you are responsible for maintaining an active internet connection and completing your download immediately. The Company cannot restore or re-process reports that were not saved due to user device closure, connection loss, or app deletion prior to download. By using the Service, you confirm that you have read these Terms and agree to complete your download before leaving the output screen.
@@ -53,20 +54,20 @@ Crescent Moon Consulting Services (“the Company”, “we”) operates the Kan
 By creating an account or signing in, you confirm you have read and accept this Policy and our Terms. Email sign-up requires an unticked checkbox accepting both. Google Sign-In shows links to both before sign-in completes. You may withdraw consent by deleting your account; withdrawal does not affect processing already done.
 
 3. Data We Collect
-• Account info (name, email, optional phone): for login and support. Stored in our cloud database until you delete your account.
+• User ID & Account info (user ID, name, email, optional phone): User IDs generated via Email, Google Sign-In, and Sign in with Apple, along with your name, email, and optional phone number, are used for authentication, account management, and support. Stored in our cloud database until you delete your account.
 • Site address / city (optional): printed on your PDF. Stored only on your device.
 • Floor plan uploads: used for automated analysis. Held on temporary server disk and deleted promptly after processing (or at server restart if processing is interrupted).
 • Calculated results (3D, Vastu, cost, structural): held temporarily to generate your report and deleted from our database promptly after you download your PDF, or automatically within 24 hours if the download is not completed. Only your project name and date are kept for your History list.
-• Payment and delivery records: order ID, payment ID, amount and download timestamp, kept for tax, accounting and proof of delivery. We never receive card numbers or UPI PINs.
+• Purchase History (payment and delivery records): Apple In-App Purchase and Razorpay transaction records, including order ID, payment/transaction ID, amount, and download timestamp, kept for tax, accounting, and proof of delivery. We never receive card numbers or UPI PINs.
 • Technical logs: IP address, device OS and app version, kept up to 30 days for security and rate limiting.
 • Session token and language: stored on your device until you sign out or uninstall.
-We do not collect precise location, contacts or advertising IDs, and we do not sell your data.
+Collected data is used strictly for app functionality and is not used for third-party advertising or cross-app tracking. We do not collect precise location, contacts or advertising IDs, and we do not sell your data.
 
 4. How We Use Data
 To authenticate your account, analyse floor plans, compile your report, process payments, prevent fraud and abuse, respond to support and comply with law. Drawings are processed by our in-house computer-vision tools and are never sent to any external language model.
 
 5. Service Providers
-We share data only with providers that act on our instructions: cloud infrastructure and database hosts, Google (Sign-In), Razorpay (RBI-authorised payment aggregator) and a material-price search service that receives short keyword queries only, with no personal data or drawings. Some data may be processed on servers outside India, protected by encryption in transit and contractual safeguards. We may disclose data when required by law, court order or lawful government request, or to protect our rights and the security of the Service. We are not responsible for the independent practices of third-party providers.
+We share data only with providers that act on our instructions: cloud infrastructure and database hosts, Google (Sign-In), Apple (Sign in with Apple and Apple In-App Purchase), Razorpay (RBI-authorised payment aggregator) and a material-price search service that receives short keyword queries only, with no personal data or drawings. Some data may be processed on servers outside India, protected by encryption in transit and contractual safeguards. We may disclose data when required by law, court order or lawful government request, or to protect our rights and the security of the Service. We are not responsible for the independent practices of third-party providers.
 
 6. Data Deletion
 • On download: calculated results are deleted promptly after you download your PDF, or automatically within 24 hours if you do not, and cannot be recovered afterwards.
