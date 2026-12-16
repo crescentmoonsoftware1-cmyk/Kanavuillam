@@ -80,7 +80,7 @@ class _DirectionScreenState extends State<DirectionScreen>
       context,
       MaterialPageRoute(
         builder: (_) => SecurePaymentScreen(
-          amount: 699.0,
+          amount: 499.0,
           selectedItems: const [
             '3D Visualization',
             'Vastu Analysis',

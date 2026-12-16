@@ -121,7 +121,7 @@ class _HistoryScreenState extends State<HistoryScreen>
             String rawName = p['name'] ?? 'KI_Project';
             String displayName = rawName;
             List<String> features = ['3D', 'Vastu', 'Cost', 'Structural'];
-            int amountVal = 699; // Standard plan package price
+            int amountVal = 499; // Standard plan package price
 
             if (rawName.contains('|')) {
               final parts = rawName.split('|');

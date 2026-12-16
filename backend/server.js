@@ -2745,7 +2745,7 @@ async function validatePromoCodeForUser(rawCode, userId) {
 
 // Validate a promo code without redeeming it (for checkout UI feedback)
 app.post('/api/payment/validate-promo', paymentLimiter, authenticateToken, async (req, res) => {
-  const SERVER_PRICE_INR = 699;
+  const SERVER_PRICE_INR = 499;
   const { promo_code } = req.body || {};
   const result = await validatePromoCodeForUser(promo_code, req.user?.id);
   if (!result.valid) {
@@ -2763,8 +2763,8 @@ app.post('/api/payment/validate-promo', paymentLimiter, authenticateToken, async
 });
 
 app.post('/api/payment/create-order', paymentLimiter, authenticateToken, async (req, res) => {
-  // Enforce server-side authoritative pricing (₹699 standard full project unlock)
-  const SERVER_PRICE_INR = 699;
+  // Enforce server-side authoritative pricing (₹499 standard full project unlock)
+  const SERVER_PRICE_INR = 499;
   const isDev = process.env.NODE_ENV !== 'production' && process.env.ALLOW_PAYMENT_MOCK === 'true';
   const projectId = req.body?.project_id || null;
   const rawPromoCode = req.body?.promo_code;
@@ -2950,7 +2950,7 @@ async function recordPaymentSuccess(orderId, paymentId, userEmail = null, userId
           payment_id: paymentId,
           user_id: userId,
           user_email: userEmail,
-          amount: 699.0,
+          amount: 499.0,
           currency: 'INR',
           status: 'paid',
           created_at: now,
@@ -3146,7 +3146,7 @@ app.post('/api/payment/verify-apple', paymentLimiter, authenticateToken, async (
 
   const txId = String(transaction_id || `apple_tx_${Date.now()}`).replace(/[^a-zA-Z0-9_\-]/g, '');
   const orderId = `apple_${txId}`;
-  const parsedAmount = (Number(amount) > 0 && Number.isFinite(Number(amount))) ? Number(amount) : 699;
+  const parsedAmount = (Number(amount) > 0 && Number.isFinite(Number(amount))) ? Number(amount) : 499;
 
   try {
     if (!(isDev && receipt_data === 'mock_apple_receipt')) {
