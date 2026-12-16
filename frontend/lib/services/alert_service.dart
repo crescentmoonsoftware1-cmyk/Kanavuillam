@@ -1,14 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'api_service.dart';
 
-/// Direct Discord Crash & Error Reporter for Kanavu Illam.
-/// Sends unhandled exceptions straight to the private Discord #errors channel.
+/// Direct Crash & Error Reporter for Kanavu Illam.
+/// Securely relays unhandled exceptions to Discord via the backend gateway.
 class AlertService {
-  static const String _webhookUrl =
-      'https://discord.com/api/webhooks/1569606089861767272/LJcrIYQbbX_AOg1Sc2vXETtgF6ZSiz8dikY7yVCs8oLZWB-hvvGbgv0HfMOXfmdEv0L8';
-
-  // De-duplication cache: avoids spamming Discord if an error fires repeatedly
+  // De-duplication cache: avoids spamming if an error fires repeatedly
   static final Set<String> _reportedErrors = <String>{};
   static DateTime _lastReportTime = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -92,19 +90,11 @@ class AlertService {
     required List<Map<String, dynamic>> fields,
   }) {
     try {
-      final uri = Uri.parse(_webhookUrl);
+      final uri = Uri.parse('${ApiService.baseUrl}/alerts/crash');
       final payload = jsonEncode({
-        'username': 'Flutter Crash Bot',
-        'embeds': [
-          {
-            'title': title,
-            'description': description,
-            'color': 15548997, // Discord Red #ED4245
-            'fields': fields,
-            'timestamp': DateTime.now().toUtc().toIso8601String(),
-            'footer': {'text': 'Kanavu Illam Mobile Telemetry'},
-          }
-        ],
+        'title': title,
+        'description': description,
+        'fields': fields,
       });
 
       http

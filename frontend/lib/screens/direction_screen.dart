@@ -1,12 +1,11 @@
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'dart:ui' as ui;
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../core/providers/app_config_provider.dart';
-import '../core/theme/app_colors.dart';
-import '../core/theme/app_decor.dart';
 import 'secure_payment_screen.dart';
 
 /// Screen converted from dircetion/code.html & screen.png.
@@ -43,9 +42,7 @@ class DirectionScreen extends StatefulWidget {
 class _DirectionScreenState extends State<DirectionScreen>
     with SingleTickerProviderStateMixin {
   late XFile _currentFile;
-  Uint8List? _currentBytes;
   String _selectedDirection = 'East';
-  bool _isDialogOpen = true;
 
   late AnimationController _animController;
   late Animation<double> _scaleAnimation;
@@ -55,7 +52,6 @@ class _DirectionScreenState extends State<DirectionScreen>
   void initState() {
     super.initState();
     _currentFile = widget.groundFile;
-    _currentBytes = widget.groundFileBytes;
 
     _animController = AnimationController(
       vsync: this,
@@ -77,148 +73,6 @@ class _DirectionScreenState extends State<DirectionScreen>
     super.dispose();
   }
 
-  void _openDialog() {
-    setState(() => _isDialogOpen = true);
-    _animController.forward(from: 0.0);
-  }
-
-  void _closeDialog() {
-    _animController.reverse().then((_) {
-      if (mounted) setState(() => _isDialogOpen = false);
-    });
-  }
-
-  Future<void> _pickNewFile(ImageSource source) async {
-    try {
-      final img = await ImagePicker().pickImage(
-        source: source,
-        maxWidth: 2048,
-        maxHeight: 2048,
-        imageQuality: 85,
-      );
-      if (img != null) {
-        final bytes = await img.readAsBytes();
-        if (!mounted) return;
-        setState(() {
-          _currentFile = img;
-          _currentBytes = bytes;
-        });
-        _openDialog();
-      }
-    } catch (e) {
-      debugPrint('Error picking replacement image: $e');
-    }
-  }
-
-  void _showChangeSourceModal(AppConfigProvider config) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.cardBorder,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                config.tr('Change 2D Plan Source', 'வரைபடத்தை மாற்றவும்'),
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textTitle,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildModalSourceOption(
-                      icon: Icons.photo_library_outlined,
-                      title: config.tr('Gallery', 'கேலரி'),
-                      subtitle: config.tr('Photos & Scans', 'புகைப்படங்கள்'),
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _pickNewFile(ImageSource.gallery);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: _buildModalSourceOption(
-                      icon: Icons.camera_alt_outlined,
-                      title: config.tr('Camera', 'கேமரா'),
-                      subtitle: config.tr('Take photo of plan', 'நேரடி படம்'),
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _pickNewFile(ImageSource.camera);
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildModalSourceOption({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 14),
-        decoration: BoxDecoration(
-          color: AppColors.innerPanel,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.cardBorder),
-        ),
-        child: Column(
-          children: [
-            AppDecor.darkIconTile(icon: icon, size: 48, iconSize: 22),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textTitle,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                color: AppColors.textMuted,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _onConfirmAndContinue() async {
     final selectedIdsSet = {'3d', 'vastu', 'cost', 'structural'};
 
@@ -226,12 +80,12 @@ class _DirectionScreenState extends State<DirectionScreen>
       context,
       MaterialPageRoute(
         builder: (_) => SecurePaymentScreen(
-          amount: 1.0,
+          amount: 699.0,
           selectedItems: const [
-            '3D VISUALIZATION',
-            'VASTU ANALYSIS',
-            'COST ESTIMATION',
-            'STRUCTURAL DESIGN',
+            '3D Visualization',
+            'Vastu Analysis',
+            'Cost Estimation',
+            'Structural Design',
           ],
           file: _currentFile,
           fileName: _currentFile.name,
@@ -256,16 +110,6 @@ class _DirectionScreenState extends State<DirectionScreen>
     }
   }
 
-  String _formatFileSize() {
-    if (_currentBytes != null && _currentBytes!.isNotEmpty) {
-      final mb = _currentBytes!.lengthInBytes / (1024 * 1024);
-      if (mb >= 0.1) return '${mb.toStringAsFixed(1)} MB';
-      final kb = _currentBytes!.lengthInBytes / 1024;
-      return '${kb.toStringAsFixed(0)} KB';
-    }
-    return '3.8 MB';
-  }
-
   @override
   Widget build(BuildContext context) {
     AppConfigProvider config;
@@ -279,378 +123,65 @@ class _DirectionScreenState extends State<DirectionScreen>
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Container(
+      body: SizedBox(
         width: double.infinity,
         height: double.infinity,
-        decoration: BoxDecoration(gradient: config.canvasGradient),
         child: Stack(
           children: [
-            // ── 1. UNDERLYING UPLOAD SCREEN LAYER ──────────────────────────
+            // ── 1. BLURRED UPLOAD SCREEN BACKDROP ─────────────────────────
             Positioned.fill(
+              child: GestureDetector(
+                onTap: () => Navigator.pop(context),
+                behavior: HitTestBehavior.opaque,
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  child: Container(
+                    color: Colors.black.withValues(alpha: isDark ? 0.55 : 0.30),
+                  ),
+                ),
+              ),
+            ),
+
+            // ── 2. TOP BACK BUTTON ────────────────────────────────────────
+            Positioned(
+              top: 0,
+              left: 0,
               child: SafeArea(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 16,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          // Top bar with Back Button, Title, and Brand Logo
-                          Column(
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  InkWell(
-                                    onTap: () => Navigator.pop(context),
-                                    borderRadius: BorderRadius.circular(100),
-                                    child: Container(
-                                      width: 40,
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                        color: isDark ? const Color(0xFF222938) : Colors.white.withValues(alpha: 0.8),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: config.borderColor,
-                                        ),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                            color: Color(0x101B212F),
-                                            blurRadius: 8,
-                                            offset: Offset(0, 2),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Center(
-                                        child: Icon(
-                                          Icons.arrow_back_ios_new_rounded,
-                                          size: 16,
-                                          color: isDark ? Colors.white : const Color(0xFF364050),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  Text(
-                                    config.tr(
-                                      'Upload Floor Plan',
-                                      'வரைபடம் பதிவேற்றம்',
-                                    ),
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF1E252D),
-                                      letterSpacing: -0.2,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 40),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Image.asset(
-                                'assets/images/logo.png',
-                                height: 74,
-                                fit: BoxFit.contain,
-                                filterQuality: FilterQuality.high,
-                                errorBuilder: (_, __, ___) => const Icon(
-                                  Icons.home_work_rounded,
-                                  size: 48,
-                                  color: Color(0xFFE58A18),
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          // Middle: Selected File Preview Card
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: config.cardColor,
-                              borderRadius: BorderRadius.circular(28),
-                              border: Border.all(
-                                color: config.borderColor,
-                              ),
-                              boxShadow: isDark
-                                  ? const [BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, 8))]
-                                  : const [BoxShadow(color: Color(0x181B212F), blurRadius: 28, offset: Offset(0, 10))],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // File Header Row
-                                Row(
-                                  children: [
-                                    Container(
-                                      width: 48,
-                                      height: 48,
-                                      decoration: BoxDecoration(
-                                        color: isDark ? const Color(0xFF222938) : const Color(0xFFF1F4F8),
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Icon(
-                                        Icons.description_outlined,
-                                        size: 24,
-                                        color: isDark ? const Color(0xFFFBA73B) : const Color(0xFF364050),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            _currentFile.name,
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w700,
-                                              color: config.primaryTextColor,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            '${_formatFileSize()} • ${config.tr("Uploaded successfully", "வெற்றிகரமாக பதிவேற்றப்பட்டது")}',
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 12,
-                                              color: config.secondaryTextColor,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFFDEBCB),
-                                        borderRadius: BorderRadius.circular(
-                                          100,
-                                        ),
-                                        border: Border.all(
-                                          color: const Color(
-                                            0xFFE58A18,
-                                          ).withValues(alpha: 0.4),
-                                        ),
-                                      ),
-                                      child: Text(
-                                        config.tr('Ready', 'தயார்'),
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          color: const Color(0xFFB46205),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 16),
-
-                                // Blueprint thumbnail preview
-                                Container(
-                                  height: 112,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF8FAFC),
-                                    borderRadius: BorderRadius.circular(18),
-                                    border: Border.all(
-                                      color: const Color(0xFFCBD5E1),
-                                      style: BorderStyle.solid,
-                                    ),
-                                  ),
-                                  clipBehavior: Clip.antiAlias,
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      if (_currentBytes != null &&
-                                          _currentBytes!.isNotEmpty)
-                                        Positioned.fill(
-                                          child: Opacity(
-                                            opacity: 0.75,
-                                            child: Image.memory(
-                                              _currentBytes!,
-                                              fit: BoxFit.cover,
-                                            ),
-                                          ),
-                                        )
-                                      else
-                                        Positioned.fill(
-                                          child: Container(
-                                            color: const Color(0xFF2E3744),
-                                            child: const Icon(
-                                              Icons.architecture_rounded,
-                                              size: 40,
-                                              color: Colors.white24,
-                                            ),
-                                          ),
-                                        ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: const Color(
-                                            0xFF1B212F,
-                                          ).withValues(alpha: 0.85),
-                                          borderRadius: BorderRadius.circular(
-                                            100,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          config.tr(
-                                            '2D Architectural Plan',
-                                            '2D வரைபட திட்டம்',
-                                          ),
-                                          style: GoogleFonts.plusJakartaSans(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-
-                                // Change Floor Plan Button
-                                InkWell(
-                                  onTap: () => _showChangeSourceModal(config),
-                                  borderRadius: BorderRadius.circular(100),
-                                  child: Container(
-                                    height: 48,
-                                    width: double.infinity,
-                                    decoration: BoxDecoration(
-                                      color: isDark ? const Color(0xFF222938) : const Color(0xFFF1F4F8),
-                                      borderRadius: BorderRadius.circular(100),
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        config.tr(
-                                          'Change Floor Plan File',
-                                          'வரைபடத்தை மாற்றவும்',
-                                        ),
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                          color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF64748B),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // Bottom Proceed button & nav bar underneath
-                          Column(
-                            children: [
-                              GestureDetector(
-                                onTap: _openDialog,
-                                child: Container(
-                                  height: 56,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFFFBA73B),
-                                        Color(0xFFE58A18),
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ),
-                                    borderRadius: BorderRadius.circular(100),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Color(0x59E58A18),
-                                        blurRadius: 24,
-                                        offset: Offset(0, 8),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        config.tr(
-                                          'Proceed to Generate',
-                                          'உருவாக்க தொடர்க',
-                                        ),
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: const Color(0xFF1E252D),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      const Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 20,
-                                        color: Color(0xFF1E252D),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              // Static preview nav pill
-                              Container(
-                                width: 320,
-                                height: 56,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                  borderRadius: BorderRadius.circular(100),
-                                  border: Border.all(
-                                    color: const Color(
-                                      0xFFCBD5E1,
-                                    ).withValues(alpha: 0.6),
-                                  ),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x101B212F),
-                                      blurRadius: 20,
-                                      offset: Offset(0, 6),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
-                                  children: [
-                                    _buildStaticNavItem(
-                                      Icons.home_rounded,
-                                      'Home',
-                                      true,
-                                    ),
-                                    _buildStaticNavItem(
-                                      Icons.history_rounded,
-                                      'History',
-                                      false,
-                                    ),
-                                    _buildStaticNavItem(
-                                      Icons.person_rounded,
-                                      'Profile',
-                                      false,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
+                  child: InkWell(
+                    onTap: () => Navigator.pop(context),
+                    borderRadius: BorderRadius.circular(100),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF222938)
+                            : Colors.white.withValues(alpha: 0.9),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: config.borderColor,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x101B212F),
+                            blurRadius: 8,
+                            offset: Offset(0, 2),
                           ),
                         ],
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 16,
+                          color: isDark
+                              ? Colors.white
+                              : const Color(0xFF364050),
+                        ),
                       ),
                     ),
                   ),
@@ -658,42 +189,25 @@ class _DirectionScreenState extends State<DirectionScreen>
               ),
             ),
 
-            // ── 2. DIMMED BACKDROP OVERLAY ────────────────────────────────
-            if (_isDialogOpen)
-              Positioned.fill(
-                child: GestureDetector(
-                  onTap: _closeDialog,
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    color: const Color(0xFF1B212F).withValues(alpha: 0.45),
-                  ),
-                ),
-              ),
-
-            // ── 3. CHOOSE PLOT FACING DIRECTION DIALOG ────────────────────
-            if (_isDialogOpen)
-              Positioned.fill(
-                child: Center(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 24,
-                      ),
-                      child: ScaleTransition(
-                        scale: _scaleAnimation,
-                        child: FadeTransition(
-                          opacity: _fadeAnimation,
+            // ── 3. CHOOSE PLOT FACING DIRECTION CARD ─────────────────────
+            Positioned.fill(
+              top: 56,
+              child: Center(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 24,
+                    ),
+                    child: ScaleTransition(
+                      scale: _scaleAnimation,
+                      child: FadeTransition(
+                        opacity: _fadeAnimation,
                           child: Container(
                             width: 350,
                             decoration: BoxDecoration(
-                              color: config.cardColor,
                               borderRadius: BorderRadius.circular(32),
-                              border: Border.all(
-                                color: config.borderColor,
-                                width: 1,
-                              ),
                               boxShadow: const [
                                 BoxShadow(
                                   color: Color(0x4D1B212F),
@@ -702,10 +216,13 @@ class _DirectionScreenState extends State<DirectionScreen>
                                 ),
                               ],
                             ),
-                            clipBehavior: Clip.antiAlias,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(32),
+                              child: ColoredBox(
+                                color: config.cardColor,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
                                 // A. Header Band with Compass Needle
                                 Container(
                                   padding: const EdgeInsets.all(20),
@@ -742,8 +259,12 @@ class _DirectionScreenState extends State<DirectionScreen>
                                             ),
                                           ],
                                         ),
-                                        child: CustomPaint(
-                                          painter: _CompassNeedlePainter(),
+                                        child: const Center(
+                                          child: Icon(
+                                            Icons.explore_rounded,
+                                            size: 26,
+                                            color: Color(0xFFE58A18),
+                                          ),
                                         ),
                                       ),
                                       const SizedBox(width: 14),
@@ -876,7 +397,9 @@ class _DirectionScreenState extends State<DirectionScreen>
                                           vertical: 10,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: isDark ? const Color(0xFF222938) : const Color(0xFFF1F5F9),
+                                          color: isDark
+                                              ? const Color(0xFF222938)
+                                              : const Color(0xFFF1F5F9),
                                           borderRadius: BorderRadius.circular(
                                             16,
                                           ),
@@ -891,7 +414,9 @@ class _DirectionScreenState extends State<DirectionScreen>
                                             Icon(
                                               Icons.info_outline_rounded,
                                               size: 16,
-                                              color: isDark ? const Color(0xFFFBA73B) : const Color(0xFF64748B),
+                                              color: isDark
+                                                  ? const Color(0xFFFBA73B)
+                                                  : const Color(0xFF64748B),
                                             ),
                                             const SizedBox(width: 8),
                                             Expanded(
@@ -903,9 +428,11 @@ class _DirectionScreenState extends State<DirectionScreen>
                                                 style:
                                                     GoogleFonts.plusJakartaSans(
                                                   fontSize: 11.5,
-                                                  color: isDark ? const Color(0xFFCBD5E1) : const Color(
-                                                    0xFF364050,
-                                                  ),
+                                                  color: isDark
+                                                      ? const Color(0xFFCBD5E1)
+                                                      : const Color(
+                                                          0xFF364050,
+                                                        ),
                                                   height: 1.35,
                                                 ),
                                               ),
@@ -945,17 +472,21 @@ class _DirectionScreenState extends State<DirectionScreen>
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
                                             children: [
-                                              Text(
-                                                config.tr(
-                                                  'Confirm & Continue',
-                                                  'உறுதி செய்து தொடர்க',
-                                                ),
-                                                style:
-                                                    GoogleFonts.plusJakartaSans(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: const Color(
-                                                    0xFF1E252D,
+                                              Flexible(
+                                                child: Text(
+                                                  config.tr(
+                                                    'Confirm & Continue',
+                                                    'உறுதி செய்து தொடர்க',
+                                                  ),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: GoogleFonts
+                                                      .plusJakartaSans(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: const Color(
+                                                      0xFF1E252D,
+                                                    ),
                                                   ),
                                                 ),
                                               ),
@@ -973,6 +504,8 @@ class _DirectionScreenState extends State<DirectionScreen>
                                   ),
                                 ),
                               ],
+                            ),
+                              ),
                             ),
                           ),
                         ),
@@ -1078,7 +611,9 @@ class _DirectionScreenState extends State<DirectionScreen>
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: isSelected ? const Color(0xFFFBA73B) : config.primaryTextColor,
+                        color: isSelected
+                            ? const Color(0xFFFBA73B)
+                            : config.primaryTextColor,
                         height: 1.1,
                       ),
                     ),
@@ -1106,76 +641,4 @@ class _DirectionScreenState extends State<DirectionScreen>
       ),
     );
   }
-
-  Widget _buildStaticNavItem(IconData icon, String label, bool isSelected) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          icon,
-          size: 18,
-          color: isSelected ? const Color(0xFF1E252D) : const Color(0xFF8E94A0),
-        ),
-        if (isSelected) ...[
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF1E252D),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Custom painter to draw the circular compass with amber & white needle
-class _CompassNeedlePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    final cy = size.height / 2;
-
-    final circlePaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.25)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-    canvas.drawCircle(Offset(cx, cy), size.width * 0.38, circlePaint);
-
-    // North Pointer (Amber)
-    final northPath = Path()
-      ..moveTo(cx, cy - 13)
-      ..lineTo(cx + 4.5, cy)
-      ..lineTo(cx, cy - 2.5)
-      ..lineTo(cx - 4.5, cy)
-      ..close();
-    final northPaint = Paint()
-      ..color = const Color(0xFFFBA73B)
-      ..style = PaintingStyle.fill;
-    canvas.drawPath(northPath, northPaint);
-
-    // South Pointer (White)
-    final southPath = Path()
-      ..moveTo(cx, cy + 13)
-      ..lineTo(cx + 4.5, cy)
-      ..lineTo(cx, cy + 2.5)
-      ..lineTo(cx - 4.5, cy)
-      ..close();
-    final southPaint = Paint()
-      ..color = const Color(0xFFFCFDFF)
-      ..style = PaintingStyle.fill;
-    canvas.drawPath(southPath, southPaint);
-
-    // Center pivot
-    final pivotPaint = Paint()
-      ..color = const Color(0xFF1B212F)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(cx, cy), 2.2, pivotPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

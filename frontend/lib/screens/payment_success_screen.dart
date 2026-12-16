@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -8,11 +8,15 @@ import '../core/theme/app_decor.dart';
 
 class PaymentSuccessScreen extends StatefulWidget {
   final double amount;
+  final String? transactionId;
+  final String? paymentMethod;
   final VoidCallback? onFinish;
 
   const PaymentSuccessScreen({
     super.key,
     required this.amount,
+    this.transactionId,
+    this.paymentMethod,
     this.onFinish,
   });
 
@@ -55,6 +59,13 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
       config = AppConfigProvider();
     }
     final isTamil = config.isTamil;
+    final isDark = config.isDarkMode;
+    final cardColor = isDark ? const Color(0xFF131B2E) : AppColors.card;
+    final borderColor =
+        isDark ? const Color(0xFF1E293B) : AppColors.borderLight;
+    final primaryText = isDark ? Colors.white : AppColors.inkPrimary;
+    final secondaryText =
+        isDark ? const Color(0xFF94A3B8) : AppColors.inkQuiet;
 
     final now = DateTime.now();
     final months = [
@@ -80,8 +91,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
 
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.canvasGradient,
+        decoration: BoxDecoration(
+          gradient: config.canvasGradient,
         ),
         child: SafeArea(
           child: Center(
@@ -103,14 +114,16 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                             child: Container(
                               width: 36,
                               height: 36,
-                              decoration: const BoxDecoration(
-                                color: AppColors.canvasGradientTop,
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF1E293B)
+                                    : AppColors.canvasGradientTop,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.arrow_back_ios_new_rounded,
                                 size: 16,
-                                color: AppColors.inkPrimary,
+                                color: primaryText,
                               ),
                             ),
                           ),
@@ -123,7 +136,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.inkPrimary,
+                                color: primaryText,
                               ),
                             ),
                           ),
@@ -144,10 +157,9 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(20.0),
                               decoration: BoxDecoration(
-                                color: AppColors.card,
+                                color: cardColor,
                                 borderRadius: BorderRadius.circular(28),
-                                border:
-                                    Border.all(color: AppColors.borderLight),
+                                border: Border.all(color: borderColor),
                                 boxShadow: const [
                                   BoxShadow(
                                     color: Color(0x141B212F),
@@ -183,7 +195,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.inkPrimary,
+                                      color: primaryText,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -192,13 +204,12 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 28,
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.inkPrimary,
+                                      color: primaryText,
                                       letterSpacing: -0.4,
                                     ),
                                   ),
                                   const SizedBox(height: 16),
-                                  const Divider(
-                                      color: Color(0xFFE2E8F0), height: 1),
+                                  Divider(color: borderColor, height: 1),
                                   const SizedBox(height: 14),
 
                                   // Receipt Rows
@@ -206,7 +217,11 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                     label: isTamil
                                         ? 'பரிவர்த்தனை எண்'
                                         : 'Transaction ID',
-                                    value: 'TXN-98421804',
+                                    value: widget.transactionId?.isNotEmpty == true
+                                        ? widget.transactionId!
+                                        : 'TXN-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}',
+                                    labelColor: secondaryText,
+                                    valueColor: primaryText,
                                   ),
                                   const SizedBox(height: 10),
                                   _buildReceiptRow(
@@ -214,11 +229,19 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                         ? 'தேதி & நேரம்'
                                         : 'Date & Time',
                                     value: formattedDate,
+                                    labelColor: secondaryText,
+                                    valueColor: primaryText,
                                   ),
                                   const SizedBox(height: 10),
                                   _buildReceiptRow(
                                     label: isTamil ? 'முறை' : 'Method',
-                                    value: 'UPI (Google Pay)',
+                                    value: widget.paymentMethod?.isNotEmpty == true
+                                        ? widget.paymentMethod!
+                                        : (widget.amount <= 0
+                                            ? 'Promo Code'
+                                            : 'Online Payment'),
+                                    labelColor: secondaryText,
+                                    valueColor: primaryText,
                                   ),
                                 ],
                               ),
@@ -230,10 +253,9 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(18.0),
                               decoration: BoxDecoration(
-                                color: AppColors.card,
+                                color: cardColor,
                                 borderRadius: BorderRadius.circular(28),
-                                border:
-                                    Border.all(color: AppColors.borderLight),
+                                border: Border.all(color: borderColor),
                                 boxShadow: const [
                                   BoxShadow(
                                     color: Color(0x141B212F),
@@ -256,7 +278,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.inkPrimary,
+                                          color: primaryText,
                                         ),
                                       ),
                                       Text(
@@ -264,7 +286,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.inkPrimary,
+                                          color: primaryText,
                                         ),
                                       ),
                                     ],
@@ -276,7 +298,9 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                     width: double.infinity,
                                     height: 8,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFE2E8F0),
+                                      color: isDark
+                                          ? const Color(0xFF1E293B)
+                                          : const Color(0xFFE2E8F0),
                                       borderRadius: BorderRadius.circular(100),
                                     ),
                                     alignment: Alignment.centerLeft,
@@ -299,6 +323,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                         ? 'சுவர்கள் மற்றும் அளவுகள் ஆய்வு'
                                         : 'Reading walls & CAD dimensions',
                                     isDone: true,
+                                    primaryText: primaryText,
+                                    secondaryText: secondaryText,
                                   ),
                                   const SizedBox(height: 10),
                                   _buildPipelineStep(
@@ -306,6 +332,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                         ? '3D வில்லா மாதிரி உருவாக்கம்'
                                         : 'Synthesising 3D Villa geometry',
                                     isDone: true,
+                                    primaryText: primaryText,
+                                    secondaryText: secondaryText,
                                   ),
                                   const SizedBox(height: 10),
                                   _buildPipelineStep(
@@ -313,6 +341,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                         ? 'வாஸ்து திசைகள் கணக்கீடு'
                                         : 'Computing Vastu directional score',
                                     isDone: true,
+                                    primaryText: primaryText,
+                                    secondaryText: secondaryText,
                                   ),
                                   const SizedBox(height: 10),
                                   _buildPipelineStep(
@@ -321,6 +351,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                         : 'Generating BOQ & Cost estimation',
                                     isDone: _progress >= 1.0,
                                     isActive: _progress < 1.0,
+                                    primaryText: primaryText,
+                                    secondaryText: secondaryText,
                                   ),
                                   const SizedBox(height: 10),
                                   _buildPipelineStep(
@@ -329,6 +361,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                         : 'Validating IS Code structural safety',
                                     isDone: _progress >= 1.0,
                                     isActive: false,
+                                    primaryText: primaryText,
+                                    secondaryText: secondaryText,
                                   ),
                                 ],
                               ),
@@ -345,7 +379,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                       child: AppDecor.primaryPillButton(
                         label: isTamil
                             ? '3D வில்லா & அறிக்கைகளை பார்க்கவும்'
-                            : 'VIEW 3D VILLA & REPORTS',
+                            : 'View 3D Villa & Reports',
                         onTap: _handleStartGeneration,
                         isLoading: _isGenerating,
                       ),
@@ -363,6 +397,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
   Widget _buildReceiptRow({
     required String label,
     required String value,
+    required Color labelColor,
+    required Color valueColor,
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -371,7 +407,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
           label,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 13,
-            color: AppColors.inkQuiet,
+            color: labelColor,
           ),
         ),
         Text(
@@ -379,7 +415,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: AppColors.inkPrimary,
+            color: valueColor,
           ),
         ),
       ],
@@ -390,6 +426,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
     required String title,
     required bool isDone,
     bool isActive = false,
+    required Color primaryText,
+    required Color secondaryText,
   }) {
     return Row(
       children: [
@@ -433,9 +471,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
               fontSize: 13,
               fontWeight:
                   isDone || isActive ? FontWeight.w600 : FontWeight.w400,
-              color: isDone || isActive
-                  ? AppColors.inkPrimary
-                  : AppColors.inkQuiet,
+              color: isDone || isActive ? primaryText : secondaryText,
             ),
           ),
         ),

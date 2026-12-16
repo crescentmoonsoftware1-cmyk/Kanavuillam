@@ -111,7 +111,7 @@ create table if not exists payments (
   user_id uuid references auth.users(id) on delete set null,
   user_email text,
   project_id uuid references projects(id) on delete set null,
-  amount numeric(10, 2) not null default 1.00,
+  amount numeric(10, 2) not null default 500.00,
   currency text not null default 'INR',
   status text not null default 'pending', -- 'pending', 'paid', 'failed'
   delivery_status text not null default 'PENDING', -- 'PENDING', 'DELIVERED'
@@ -220,5 +220,101 @@ create policy "Service role full access on history" on history
   to service_role
   using (true)
   with check (true);
+
+-- ==============================================================================
+-- 15. PROMO CODES & REDEMPTIONS TABLES (Server-side Promo & Reviewer Unlocks)
+-- ==============================================================================
+
+create table if not exists promo_codes (
+  id uuid default uuid_generate_v4() primary key,
+  code text not null unique,
+  discount_percent integer not null default 100 check (discount_percent >= 1 and discount_percent <= 100),
+  is_active boolean not null default true,
+  max_uses integer,
+  used_count integer not null default 0,
+  allowed_user_id uuid references auth.users(id) on delete set null,
+  expires_at timestamp with time zone,
+  created_at timestamp with time zone default now()
+);
+
+create index if not exists idx_promo_codes_code on promo_codes (code);
+
+alter table promo_codes enable row level security;
+
+create policy "Service role full access on promo_codes" on promo_codes
+  for all
+  to service_role
+  using (true)
+  with check (true);
+
+create table if not exists promo_redemptions (
+  id uuid default uuid_generate_v4() primary key,
+  promo_code_id uuid references promo_codes(id) on delete cascade not null,
+  user_id uuid references auth.users(id) on delete cascade not null,
+  order_id text not null,
+  created_at timestamp with time zone default now(),
+  unique (promo_code_id, user_id)
+);
+
+create index if not exists idx_promo_redemptions_user_id on promo_redemptions (user_id);
+
+alter table promo_redemptions enable row level security;
+
+create policy "Service role full access on promo_redemptions" on promo_redemptions
+  for all
+  to service_role
+  using (true)
+  with check (true);
+
+-- ==============================================================================
+-- 16. FEEDBACK TABLE (User ratings & support comments)
+-- ==============================================================================
+
+create table if not exists feedback (
+  id uuid default uuid_generate_v4() primary key,
+  user_id uuid references auth.users(id) on delete set null,
+  user_email text,
+  rating integer not null check (rating >= 1 and rating <= 5),
+  comment text,
+  email_sent boolean default false,
+  metadata jsonb default '{}'::jsonb,
+  created_at timestamp with time zone default now()
+);
+
+create index if not exists idx_feedback_user_id on feedback (user_id);
+create index if not exists idx_feedback_user_email on feedback (user_email);
+create index if not exists idx_feedback_created_at on feedback (created_at desc);
+create index if not exists idx_feedback_rating on feedback (rating);
+
+alter table feedback enable row level security;
+
+drop policy if exists "Service role full access on feedback" on feedback;
+drop policy if exists "Users can insert feedback" on feedback;
+drop policy if exists "Users can view own feedback" on feedback;
+
+create policy "Service role full access on feedback" on feedback
+  for all
+  to service_role
+  using (true)
+  with check (true);
+
+create policy "Users can insert feedback" on feedback
+  for insert
+  to authenticated
+  with check (
+    auth.uid() = user_id
+    or (auth.jwt() ->> 'email') = user_email
+    or user_id is null
+  );
+
+create policy "Users can view own feedback" on feedback
+  for select
+  to authenticated
+  using (
+    auth.uid() = user_id
+    or (auth.jwt() ->> 'email') = user_email
+  );
+
+
 
 

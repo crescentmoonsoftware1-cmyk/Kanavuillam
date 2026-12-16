@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Animated 2D Blueprint Stack with 3D Glossy Upload Cloud & Floating Sparkles
 /// Matches the reference design with smooth floating physics.
@@ -71,154 +71,158 @@ class _FloorPlanUploadIllustrationState
                       ),
                     ),
 
-              // ── Layer 1: Bottom Kraft Folder (Angled Right) ──
-              Positioned(
-                top: 24,
-                child: Transform.rotate(
-                  angle: 0.16 + (sheetTilt * 0.5),
-                  child: Container(
-                    width: 145,
-                    height: 125,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF6C878),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: const Color(0xFFE2A747).withValues(alpha: 0.6),
-                        width: 1.2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFD97706).withValues(alpha: 0.15),
-                          blurRadius: 16,
-                          offset: const Offset(3, 8),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Layer 2: Mid Kraft Folder (Angled Left) ──
-              Positioned(
-                top: 18,
-                child: Transform.rotate(
-                  angle: -0.14 - (sheetTilt * 0.4),
-                  child: Container(
-                    width: 140,
-                    height: 122,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFADAA0),
-                      borderRadius: BorderRadius.circular(13),
-                      border: Border.all(
-                        color: const Color(0xFFEBB558).withValues(alpha: 0.5),
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
-                          blurRadius: 12,
-                          offset: const Offset(-2, 6),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Layer 3: Main White Blueprint Paper Sheet ──
-              Positioned(
-                top: 12,
-                child: Transform.rotate(
-                  angle: -0.06 + sheetTilt,
-                  child: Container(
-                    width: 142,
-                    height: 132,
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: const Color(0xFFE2E8F0),
-                        width: 1.2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 18,
-                          offset: const Offset(0, 8),
-                        ),
-                        BoxShadow(
-                          color: const Color(0xFFE58A18).withValues(alpha: 0.08),
-                          blurRadius: 24,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          // Architectural 2D Floor Plan Image
-                          Image.asset(
-                            'assets/images/blueprint_placeholder.png',
-                            fit: BoxFit.cover,
-                          ),
-                          // Subtle paper tint gradient
-                          Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  Colors.white.withValues(alpha: 0.15),
-                                  Colors.black.withValues(alpha: 0.05),
-                                ],
+                    // ── Layer 1: Bottom Kraft Folder (Angled Right) ──
+                    Positioned(
+                      top: 24,
+                      child: Transform.rotate(
+                        angle: 0.16 + (sheetTilt * 0.5),
+                        child: Container(
+                          width: 145,
+                          height: 125,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF6C878),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: const Color(0xFFE2A747)
+                                  .withValues(alpha: 0.6),
+                              width: 1.2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFD97706)
+                                    .withValues(alpha: 0.15),
+                                blurRadius: 16,
+                                offset: const Offset(3, 8),
                               ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // ── Layer 2: Mid Kraft Folder (Angled Left) ──
+                    Positioned(
+                      top: 18,
+                      child: Transform.rotate(
+                        angle: -0.14 - (sheetTilt * 0.4),
+                        child: Container(
+                          width: 140,
+                          height: 122,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFADAA0),
+                            borderRadius: BorderRadius.circular(13),
+                            border: Border.all(
+                              color: const Color(0xFFEBB558)
+                                  .withValues(alpha: 0.5),
+                              width: 1,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.06),
+                                blurRadius: 12,
+                                offset: const Offset(-2, 6),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // ── Layer 3: Main White Blueprint Paper Sheet ──
+                    Positioned(
+                      top: 12,
+                      child: Transform.rotate(
+                        angle: -0.06 + sheetTilt,
+                        child: Container(
+                          width: 142,
+                          height: 132,
+                          padding: const EdgeInsets.all(7),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(0xFFE2E8F0),
+                              width: 1.2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: 18,
+                                offset: const Offset(0, 8),
+                              ),
+                              BoxShadow(
+                                color: const Color(0xFFE58A18)
+                                    .withValues(alpha: 0.08),
+                                blurRadius: 24,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                // Architectural 2D Floor Plan Image
+                                Image.asset(
+                                  'assets/images/blueprint_placeholder.png',
+                                  fit: BoxFit.cover,
+                                ),
+                                // Subtle paper tint gradient
+                                Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        Colors.white.withValues(alpha: 0.15),
+                                        Colors.black.withValues(alpha: 0.05),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ),
 
-              // ── Layer 4: Floating 3D Glossy Amber Cloud with Arrow ──
-              Positioned(
-                right: 56,
-                bottom: 16 + floatY,
-                child: _Glossy3DUploadCloud(
-                  floatProgress: t,
-                ),
-              ),
-
-              // ── Layer 5: Dynamic Sparkle Star (Twinkling) ──
-              Positioned(
-                left: 60,
-                top: 36,
-                child: Transform.rotate(
-                  angle: sparkleAngle * 0.4,
-                  child: Transform.scale(
-                    scale: sparkleScale,
-                    child: CustomPaint(
-                      size: const Size(18, 18),
-                      painter: _SparkleStarPainter(
-                        color: const Color(0xFFE58A18),
+                    // ── Layer 4: Floating 3D Glossy Amber Cloud with Arrow ──
+                    Positioned(
+                      right: 56,
+                      bottom: 16 + floatY,
+                      child: _Glossy3DUploadCloud(
+                        floatProgress: t,
                       ),
                     ),
-                  ),
+
+                    // ── Layer 5: Dynamic Sparkle Star (Twinkling) ──
+                    Positioned(
+                      left: 60,
+                      top: 36,
+                      child: Transform.rotate(
+                        angle: sparkleAngle * 0.4,
+                        child: Transform.scale(
+                          scale: sparkleScale,
+                          child: CustomPaint(
+                            size: const Size(18, 18),
+                            painter: _SparkleStarPainter(
+                              color: const Color(0xFFE58A18),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
-        ),
-      ),
-    ),
-  );
-},
-);
-}
+        );
+      },
+    );
+  }
 }
 
 /// 3D Glossy Amber Upload Cloud with Upward Arrow & Ambient Shadow

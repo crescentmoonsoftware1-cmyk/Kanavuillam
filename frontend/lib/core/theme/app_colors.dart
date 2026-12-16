@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design tokens for Kanavu Illam based on fidelity_theme/DESIGN.md
 /// Visual direction: Calm Minimalism with Atmospheric Layering.
@@ -6,44 +6,60 @@ class AppColors {
   // ─── Base Canvas & Environmental Surfaces ─────────────────────────
   /// Canvas top gradient #E9EEF4
   static const Color bgGradientTop = Color(0xFFE9EEF4);
+
   /// Canvas bottom gradient #D8DFE9
   static const Color bgGradientBottom = Color(0xFFD8DFE9);
+
   /// Flat surface/background token wherever a gradient is not used: #F4F7FB
   static const Color pageGround = Color(0xFFF4F7FB);
+
   /// Card & Sheet Surfaces (elevated containers): #FCFDFF
   static const Color card = Color(0xFFFCFDFF);
+
   /// Card & container border: #E9EAEC
   static const Color cardBorder = Color(0xFFE9EAEC);
+
   /// Inner panel surface / surface-container-low: #F4F3F8
   static const Color innerPanel = Color(0xFFF4F3F8);
+
   /// Surface dim token: #DAD9DF
   static const Color surfaceDim = Color(0xFFDAD9DF);
+
   /// Surface bright token: #FAF8FE
   static const Color surfaceBright = Color(0xFFFAF8FE);
 
   // ─── Inks & Structural Tones ──────────────────────────────────────
   /// Deep Ink: #18191D (titles, app name, most important text)
   static const Color deepInk = Color(0xFF18191D);
+
   /// Structural Slate: #1B212F (hero end, dark sheets, inverse surfaces)
   static const Color structuralSlate = Color(0xFF1B212F);
+
   /// Steel Binder: #364050 (hero start, secondary neutral, ghost borders)
   static const Color steelBinder = Color(0xFF364050);
+
   /// Badge Slate: #2E3744 (step-number badges, dark icon circle)
   static const Color badgeSlate = Color(0xFF2E3744);
+
   /// Quiet Grey: #8E94A0 (subtitles, inactive nav icons/labels, secondary text)
   static const Color quietGrey = Color(0xFF8E94A0);
+
   /// Reading Slate: #64748B (helper text, descriptions, form hints)
   static const Color readingSlate = Color(0xFF64748B);
 
   // ─── Functional Accents (Logo Amber) ──────────────────────────────
   /// Amber: #E58A18 (primary action, active page dot, focus borders, checkmarks)
   static const Color amber = Color(0xFFE58A18);
+
   /// Amber Highlight: #FBA73B (gradient start, upload ring, active highlights)
   static const Color amberHighlight = Color(0xFFFBA73B);
+
   /// Amber Deep: #B46205 (text on light backgrounds, pressed states)
   static const Color amberDeep = Color(0xFFB46205);
+
   /// Amber Tint: #FDEBCB (soft fills, selected rows, info chips)
   static const Color amberTint = Color(0xFFFDEBCB);
+
   /// On-Amber Ink: #1E252D (all text & icons placed on amber; 5.9:1 contrast)
   static const Color onAmberInk = Color(0xFF1E252D);
 
@@ -52,7 +68,8 @@ class AppColors {
   static const Color heroBottom = structuralSlate; // #1B212F
 
   // ─── Status & Notification Colors (Option 1: Architectural Slate & Burnt Ochre) ─
-  static const Color snackbarSuccess = structuralSlate; // #1B212F (Architectural Slate)
+  static const Color snackbarSuccess =
+      structuralSlate; // #1B212F (Architectural Slate)
   static const Color snackbarError = Color(0xFFC2410C); // #C2410C (Burnt Ochre)
   static const Color success = Color(0xFF16A34A);
   static const Color error = Color(0xFFC2410C); // #C2410C (Burnt Ochre)

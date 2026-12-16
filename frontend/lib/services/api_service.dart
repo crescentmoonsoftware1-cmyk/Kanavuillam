@@ -1,12 +1,15 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
-  // Set this to true for Local testing (port 3000), or false for production Railway
-  static const bool useLocalBackend = false;
+  // Defaults to production Railway backend. For local testing, run with:
+  // flutter run --dart-define=USE_LOCAL_BACKEND=true
+  static const bool useLocalBackend =
+      bool.fromEnvironment('USE_LOCAL_BACKEND', defaultValue: false);
 
   // Production Railway backend URL with custom branded domain
   static const String _productionUrl = 'https://api.kanavuillam.in/api';
@@ -164,36 +167,36 @@ class ApiService {
 
       // Attach ground floor
       final groundBytes = await groundFile.readAsBytes();
-      request.files.add(http.MultipartFile.fromBytes(
+      request.files.add(_createMultipartFile(
         'ground_plan',
         groundBytes,
-        filename: groundFile.name,
+        groundFile.name,
       ));
 
       // Attach first floor if provided
       if (firstFloorFile != null) {
         final firstBytes = await firstFloorFile.readAsBytes();
-        request.files.add(http.MultipartFile.fromBytes(
+        request.files.add(_createMultipartFile(
           'first_plan',
           firstBytes,
-          filename: firstFloorFile.name,
+          firstFloorFile.name,
         ));
       }
 
       // Attach second floor if provided
       if (secondFloorFile != null) {
         final secondBytes = await secondFloorFile.readAsBytes();
-        request.files.add(http.MultipartFile.fromBytes(
+        request.files.add(_createMultipartFile(
           'second_plan',
           secondBytes,
-          filename: secondFloorFile.name,
+          secondFloorFile.name,
         ));
       }
 
       return await request.send().timeout(const Duration(seconds: 600),
           onTimeout: () {
         throw Exception(
-            "Request timed out. The AI is taking longer than expected. Please try again.");
+            "Request timed out. The server is taking longer than expected. Please try again.");
       });
     }
 
@@ -248,8 +251,12 @@ class ApiService {
       String errorMessage = 'Upload failed';
       try {
         final decoded = json.decode(responseData);
-        if (decoded is Map && decoded['error'] != null) {
-          errorMessage = decoded['error'];
+        if (decoded is Map) {
+          if (decoded['message'] != null && decoded['message'].toString().trim().isNotEmpty) {
+            errorMessage = decoded['message'].toString().trim();
+          } else if (decoded['error'] != null && decoded['error'].toString().trim().isNotEmpty) {
+            errorMessage = decoded['error'].toString().trim();
+          }
         }
       } catch (_) {
         errorMessage = "Server Error (${response.statusCode}): $responseData";
@@ -258,12 +265,59 @@ class ApiService {
     }
   }
 
-  Future<List<dynamic>> getAllProjects([String? email]) async {
-    var headers = await _authHeaders();
-    String url = '$baseUrl/projects';
-    if (email != null && email.isNotEmpty) {
-      url += '?email=${Uri.encodeComponent(email)}';
+  /// Builds a strongly-typed MultipartFile with guaranteed MIME type & normalized extension
+  static http.MultipartFile _createMultipartFile(
+      String fieldName, Uint8List bytes, String originalName) {
+    String ext = '';
+    if (originalName.contains('.')) {
+      ext = originalName.split('.').last.toLowerCase();
     }
+
+    // Sniff magic bytes if extension is missing, ambiguous, or generic
+    if (ext.isEmpty || (ext != 'png' && ext != 'jpg' && ext != 'jpeg' && ext != 'webp')) {
+      if (bytes.length >= 8 &&
+          bytes[0] == 0x89 &&
+          bytes[1] == 0x50 &&
+          bytes[2] == 0x4E &&
+          bytes[3] == 0x47) {
+        ext = 'png';
+      } else if (bytes.length >= 3 &&
+          bytes[0] == 0xFF &&
+          bytes[1] == 0xD8 &&
+          bytes[2] == 0xFF) {
+        ext = 'jpg';
+      } else if (bytes.length >= 12 &&
+          String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' &&
+          String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP') {
+        ext = 'webp';
+      } else {
+        ext = 'jpg';
+      }
+    }
+
+    final safeFilename = originalName.toLowerCase().endsWith('.$ext')
+        ? originalName
+        : (originalName.contains('.')
+            ? '${originalName.substring(0, originalName.lastIndexOf('.'))}.$ext'
+            : '$originalName.$ext');
+
+    final mimeType = (ext == 'png')
+        ? MediaType('image', 'png')
+        : (ext == 'webp'
+            ? MediaType('image', 'webp')
+            : MediaType('image', 'jpeg'));
+
+    return http.MultipartFile.fromBytes(
+      fieldName,
+      bytes,
+      filename: safeFilename,
+      contentType: mimeType,
+    );
+  }
+
+  Future<List<dynamic>> getAllProjects([String? _]) async {
+    var headers = await _authHeaders();
+    final String url = '$baseUrl/projects';
     var response = await http.get(Uri.parse(url), headers: headers);
 
     if (response.statusCode == 401) {
@@ -403,10 +457,50 @@ class ApiService {
     };
   }
 
-  Future<Map<String, dynamic>> createRazorpayOrder(double amount, {String? projectId}) async {
+  Future<Map<String, dynamic>> validatePromoCode(String promoCode) async {
+    var headers = await _authHeaders();
+    final bodyData = <String, dynamic>{'promo_code': promoCode.trim()};
+
+    var response = await http.post(
+      Uri.parse('$baseUrl/payment/validate-promo'),
+      headers: headers,
+      body: json.encode(bodyData),
+    );
+
+    if (response.statusCode == 401) {
+      final refreshed = await ensureFreshToken(force: true);
+      if (refreshed) {
+        headers = await _authHeaders();
+        response = await http.post(
+          Uri.parse('$baseUrl/payment/validate-promo'),
+          headers: headers,
+          body: json.encode(bodyData),
+        );
+      }
+    }
+
+    dynamic decoded;
+    try {
+      decoded = json.decode(response.body);
+    } catch (_) {
+      throw Exception('Server returned status ${response.statusCode}. Make sure local backend is running.');
+    }
+    if (response.statusCode == 200 && decoded is Map<String, dynamic>) {
+      return decoded;
+    }
+    throw Exception((decoded is Map && decoded['error'] != null)
+        ? decoded['error'].toString()
+        : 'Invalid promo code (${response.statusCode})');
+  }
+
+  Future<Map<String, dynamic>> createRazorpayOrder(double amount,
+      {String? projectId, String? promoCode}) async {
     var headers = await _authHeaders();
     final bodyData = <String, dynamic>{'amount': amount};
     if (projectId != null) bodyData['project_id'] = projectId;
+    if (promoCode != null && promoCode.trim().isNotEmpty) {
+      bodyData['promo_code'] = promoCode.trim();
+    }
 
     var response = await http.post(
       Uri.parse('$baseUrl/payment/create-order'),
@@ -475,6 +569,54 @@ class ApiService {
     }
   }
 
+  Future<Map<String, dynamic>> verifyApplePayment({
+    required String receiptData,
+    required String transactionId,
+    required String productId,
+    String? projectId,
+    double? amount,
+  }) async {
+    var headers = await _authHeaders();
+    final bodyData = <String, dynamic>{
+      'receipt_data': receiptData,
+      'transaction_id': transactionId,
+      'product_id': productId,
+      if (projectId != null) 'project_id': projectId,
+      if (amount != null) 'amount': amount,
+    };
+
+    var response = await http.post(
+      Uri.parse('$baseUrl/payment/verify-apple'),
+      headers: headers,
+      body: json.encode(bodyData),
+    );
+
+    if (response.statusCode == 401) {
+      final refreshed = await ensureFreshToken(force: true);
+      if (refreshed) {
+        headers = await _authHeaders();
+        response = await http.post(
+          Uri.parse('$baseUrl/payment/verify-apple'),
+          headers: headers,
+          body: json.encode(bodyData),
+        );
+      }
+    }
+
+    if (response.statusCode == 200) {
+      return json.decode(response.body);
+    } else {
+      String errorMsg = 'Apple payment verification failed (${response.statusCode})';
+      try {
+        final errJson = json.decode(response.body);
+        if (errJson is Map && (errJson['message'] != null || errJson['error'] != null)) {
+          errorMsg = errJson['message'] ?? errJson['error'];
+        }
+      } catch (_) {}
+      throw Exception(errorMsg);
+    }
+  }
+
   /// Permanently deletes user account, authentication credentials, and project history
   static Future<Map<String, dynamic>?> deleteAccount(String email, {String? userId}) async {
     return await post('/auth/delete-account', {
@@ -483,13 +625,37 @@ class ApiService {
     });
   }
 
+  /// Submits user rating & comments to database and dispatches email to support@kanavuillam.in
+  static Future<Map<String, dynamic>> submitFeedback({
+    required int rating,
+    required String comment,
+    String? email,
+  }) async {
+    final body = <String, dynamic>{
+      'rating': rating,
+      'comment': comment,
+    };
+    if (email != null && email.isNotEmpty) {
+      body['email'] = email;
+    }
+    final res = await post('/feedback', body);
+    return res ?? {'success': false, 'error': 'No response from server'};
+  }
+
+  /// Dispatches password reset link to user's registered email
+  static Future<Map<String, dynamic>> sendPasswordReset(String email) async {
+    final res = await post('/auth/forgot-password', {'email': email.trim()});
+    return res ?? {'success': false, 'error': 'No response from authentication server'};
+  }
+
   static Future<Map<String, dynamic>?> post(
       String endpoint, Map<String, dynamic> body) async {
     try {
       final isAuthEndpoint = endpoint.contains('/auth/login') ||
           endpoint.contains('/auth/signup') ||
           endpoint.contains('/auth/refresh') ||
-          endpoint.contains('/auth/google');
+          endpoint.contains('/auth/google') ||
+          endpoint.contains('/auth/forgot-password');
 
       if (!isAuthEndpoint) {
         await ensureFreshToken();

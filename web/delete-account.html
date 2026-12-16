@@ -628,6 +628,10 @@
           <label for="email">Account Registered Email Address</label>
           <input type="email" id="email" class="form-input" required placeholder="name@example.com" />
         </div>
+        <div class="form-group">
+          <label for="password">Account Password</label>
+          <input type="password" id="password" class="form-input" required placeholder="Enter your password to verify ownership" />
+        </div>
         <button type="submit" id="submitBtn" class="submit-btn">Request Permanent Deletion</button>
       </form>
 
@@ -648,6 +652,7 @@
     async function handleDelete(e) {
       e.preventDefault();
       const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
       const btn = document.getElementById('submitBtn');
       const alert = document.getElementById('statusAlert');
       btn.disabled = true;
@@ -658,7 +663,7 @@
         const res = await fetch(`${apiBase}/api/auth/delete-account`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email })
+          body: JSON.stringify({ email: email, password: password })
         });
         const data = await res.json();
         alert.style.display = 'block';

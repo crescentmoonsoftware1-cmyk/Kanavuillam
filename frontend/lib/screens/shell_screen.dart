@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -19,24 +19,6 @@ import 'profile_screen.dart';
 
 import '../core/theme/app_colors.dart';
 
-// ─── Nav Item Model ───────────────────────────────────────────────────────────
-class _NavItem {
-  final IconData icon;
-  final String label;
-  const _NavItem(this.icon, this.label);
-}
-
-const _navItems = [
-  _NavItem(Icons.home_outlined, 'Home Map'),
-  _NavItem(Icons.view_in_ar_rounded, '3D View'),
-  _NavItem(Icons.self_improvement_outlined, 'Vastu Report'),
-  _NavItem(Icons.calculate_outlined, 'Cost Estimation'),
-  _NavItem(Icons.foundation_outlined, 'Structural Report'),
-  _NavItem(Icons.download_outlined, 'Download Report'),
-  _NavItem(Icons.history_rounded, 'History'),
-  _NavItem(Icons.person_outline_rounded, 'Profile'),
-];
-
 // ─── Color Palette (Professional Theme) ──────────────────────────────────
 const _bgDark = AppColors.bgGradientTop;
 const _accent = AppColors.amber;
@@ -52,7 +34,6 @@ class ShellScreen extends StatefulWidget {
 }
 
 class _ShellScreenState extends State<ShellScreen> {
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int _selectedIndex = 0;
   final Set<int> _loadedTabs = {0};
   bool _isGenerating = false;
@@ -158,8 +139,7 @@ class _ShellScreenState extends State<ShellScreen> {
         await prefs.setStringList(
             'last_active_selected_ids', _selectedReportIds.toList());
         if (currentEmail.isNotEmpty) {
-          await prefs.setString(
-              'last_active_project_user_email', currentEmail);
+          await prefs.setString('last_active_project_user_email', currentEmail);
         }
         debugPrint('[ShellScreen] Active project auto-saved to phone storage');
       }
@@ -174,10 +154,8 @@ class _ShellScreenState extends State<ShellScreen> {
     if (rawName.contains('|')) {
       final parts = rawName.split('|');
       if (parts.length > 1 && parts[1].isNotEmpty) {
-        selectedIds = parts[1]
-            .split(',')
-            .map((e) => e.trim().toLowerCase())
-            .toSet();
+        selectedIds =
+            parts[1].split(',').map((e) => e.trim().toLowerCase()).toSet();
       }
     }
     _onProjectLoaded(project, selectedIds);
@@ -217,15 +195,15 @@ class _ShellScreenState extends State<ShellScreen> {
       Set<String> selectedIds,
       String orientation) async {
     setState(() => _isGenerating = true);
-    debugPrint('SHELL: Starting AI Generation pipeline...');
+    debugPrint('SHELL: Starting Generation pipeline...');
 
-    // Prevent phone from sleeping during long AI API calls (4 mins)
+    // Prevent phone from sleeping during long processing calls (4 mins)
     WakelockPlus.enable();
 
     try {
       final apiService = ApiService();
 
-      const totalAmount = 1.0;
+      const totalAmount = 500.0;
 
       final projectName =
           'kanavuillam_report|${selectedIds.join(",")}|$totalAmount';
@@ -254,6 +232,13 @@ class _ShellScreenState extends State<ShellScreen> {
       debugPrint('SHELL: Upload error: $e');
       if (mounted) {
         setState(() => _isGenerating = false);
+        AppConfigProvider config;
+        try {
+          config = context.read<AppConfigProvider>();
+        } catch (_) {
+          config = AppConfigProvider();
+        }
+
         String userFriendlyError =
             e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
         final lower = userFriendlyError.toLowerCase();
@@ -263,8 +248,10 @@ class _ShellScreenState extends State<ShellScreen> {
             lower.contains('connection closed') ||
             lower.contains('connection reset') ||
             lower.contains('network connection interrupted')) {
-          userFriendlyError =
-              'Network connection interrupted during upload. Please check your connection and try again.';
+          userFriendlyError = config.tr(
+            'Network connection interrupted during upload. Please check your connection and try again.',
+            'பதிவேற்றத்தின் போது இணைய இணைப்பு துண்டிக்கப்பட்டது. இணைப்பை சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+          );
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -273,7 +260,7 @@ class _ShellScreenState extends State<ShellScreen> {
             backgroundColor: AppColors.error,
             duration: const Duration(seconds: 8),
             action: SnackBarAction(
-              label: 'RETRY',
+              label: config.tr('RETRY', 'மீண்டும்'),
               textColor: Colors.white,
               onPressed: () => _startAIGeneration(
                 groundFile,
@@ -308,21 +295,6 @@ class _ShellScreenState extends State<ShellScreen> {
     }
   }
 
-  List<int> get _visibleIndices {
-    List<int> indices = [0]; // Always include Home Map
-    if (_selectedReportIds.contains('3d')) indices.add(1);
-    if (_selectedReportIds.contains('vastu')) indices.add(2);
-    if (_selectedReportIds.contains('cost') ||
-        _selectedReportIds.contains('boq')) {
-      indices.add(3);
-    }
-    if (_selectedReportIds.contains('structural')) indices.add(4);
-    if (_projectData != null) indices.add(5); // Download Report
-    indices.add(6); // History
-    indices.add(7); // Profile
-    return indices;
-  }
-
   void _switchTab(int newIndex) {
     if (_selectedIndex == 1 && newIndex != 1) {
       _viewerKey.currentState?.pauseRenderer();
@@ -340,7 +312,7 @@ class _ShellScreenState extends State<ShellScreen> {
     });
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(AppConfigProvider config) {
     _loadedTabs.add(_selectedIndex);
     return IndexedStack(
       index: _selectedIndex,
@@ -360,9 +332,11 @@ class _ShellScreenState extends State<ShellScreen> {
                   )
                 : _EmptyState(
                     icon: Icons.view_in_ar_rounded,
-                    title: '3D View',
-                    subtitle:
-                        'Upload a floor plan on the Home Map screen\nto generate your 3D model.',
+                    title: config.tr('3D View', '3D தோற்றம்'),
+                    subtitle: config.tr(
+                      'Upload a floor plan on the Home Map screen\nto generate your 3D model.',
+                      '3D மாதிரியை உருவாக்க முகப்பு வரைபடம் திரையில்\nவரைபடத்தை பதிவேற்றவும்.',
+                    ),
                     accentColor: _accent,
                   ))
             : const SizedBox.shrink(),
@@ -376,9 +350,11 @@ class _ShellScreenState extends State<ShellScreen> {
                   )
                 : _EmptyState(
                     icon: Icons.self_improvement_outlined,
-                    title: 'Vastu Report',
-                    subtitle:
-                        'Generate a project first to view\nyour Vastu analysis.',
+                    title: config.tr('Vastu Report', 'வாஸ்து அறிக்கை'),
+                    subtitle: config.tr(
+                      'Generate a project first to view\nyour Vastu analysis.',
+                      'வாஸ்து பகுப்பாய்வைக் காண முதலில்\nஒரு திட்டத்தை உருவாக்கவும்.',
+                    ),
                     accentColor: _accent,
                   ))
             : const SizedBox.shrink(),
@@ -392,9 +368,11 @@ class _ShellScreenState extends State<ShellScreen> {
                   )
                 : _EmptyState(
                     icon: Icons.calculate_outlined,
-                    title: 'Estimation',
-                    subtitle:
-                        'Generate a project first to view\nyour cost estimate.',
+                    title: config.tr('Cost Estimation', 'செலவு மதிப்பீடு'),
+                    subtitle: config.tr(
+                      'Generate a project first to view\nyour cost estimate.',
+                      'செலவு மதிப்பீட்டைக் காண முதலில்\nஒரு திட்டத்தை உருவாக்கவும்.',
+                    ),
                     accentColor: _accent,
                   ))
             : const SizedBox.shrink(),
@@ -408,9 +386,11 @@ class _ShellScreenState extends State<ShellScreen> {
                   )
                 : _EmptyState(
                     icon: Icons.foundation_outlined,
-                    title: 'Structural Report',
-                    subtitle:
-                        'Generate a project first to view\nthe structural analysis.',
+                    title: config.tr('Structural Report', 'கட்டமைப்பு அறிக்கை'),
+                    subtitle: config.tr(
+                      'Generate a project first to view\nthe structural analysis.',
+                      'கட்டமைப்பு பகுப்பாய்வைக் காண முதலில்\nஒரு திட்டத்தை உருவாக்கவும்.',
+                    ),
                     accentColor: _accent,
                   ))
             : const SizedBox.shrink(),
@@ -441,9 +421,11 @@ class _ShellScreenState extends State<ShellScreen> {
                   )
                 : _EmptyState(
                     icon: Icons.download_outlined,
-                    title: 'Download Report',
-                    subtitle:
-                        'Generate a project first to\ndownload your full report.',
+                    title: config.tr('Download Report', 'அறிக்கை பதிவிறக்கம்'),
+                    subtitle: config.tr(
+                      'Generate a project first to\ndownload your full report.',
+                      'முழு அறிக்கையைப் பதிவிறக்க முதலில்\nஒரு திட்டத்தை உருவாக்கவும்.',
+                    ),
                     accentColor: _accent,
                   ))
             : const SizedBox.shrink(),
@@ -462,13 +444,7 @@ class _ShellScreenState extends State<ShellScreen> {
   }
 
   void _handleBackNavigation() {
-    // 1. If Drawer is open, close it
-    if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
-      _scaffoldKey.currentState?.closeDrawer();
-      return;
-    }
-
-    // 2. Report Back-Stack flow:
+    // 1. Report Back-Stack flow:
     // Download (5) -> Structure (4)
     if (_selectedIndex == 5) {
       _switchTab(4);
@@ -572,7 +548,7 @@ class _ShellScreenState extends State<ShellScreen> {
             const SizedBox(height: 16),
             Text(
               config.tr('Report Safety Alert', 'அறிக்கை பாதுகாப்பு எச்சரிக்கை'),
-              style: GoogleFonts.syne(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: isDark ? Colors.white : const Color(0xFF1E252D),
@@ -589,7 +565,7 @@ class _ShellScreenState extends State<ShellScreen> {
                 fontSize: 13,
                 height: 1.45,
                 color:
-                    isDark ? const Color(0xFFA1A1AA) : const Color(0xFF64748B),
+                    isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
               ),
               textAlign: TextAlign.center,
             ),
@@ -665,27 +641,13 @@ class _ShellScreenState extends State<ShellScreen> {
         _handleBackNavigation();
       },
       child: Scaffold(
-        key: _scaffoldKey,
         extendBody: true,
         extendBodyBehindAppBar: true,
         backgroundColor: config.bgColor,
-        drawer: Drawer(
-          backgroundColor: config.cardColor,
-          child: _Sidebar(
-            selectedIndex: _selectedIndex,
-            visibleIndices: _visibleIndices,
-            onTap: (i) {
-              Navigator.pop(context);
-              Future.delayed(const Duration(milliseconds: 100), () {
-                if (mounted) _switchTab(i);
-              });
-            },
-          ),
-        ),
         appBar: null,
         body: Stack(
           children: [
-            _buildBody(),
+            _buildBody(config),
             if (_isGenerating)
               Positioned.fill(
                 child: Container(
@@ -758,182 +720,6 @@ class _ShellScreenState extends State<ShellScreen> {
         bottomNavigationBar: null,
       ),
     );
-  }
-}
-
-class _Sidebar extends StatelessWidget {
-  final int selectedIndex;
-  final List<int> visibleIndices;
-  final ValueChanged<int> onTap;
-
-  const _Sidebar({
-    required this.selectedIndex,
-    required this.visibleIndices,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    AppConfigProvider config;
-    try {
-      config = context.watch<AppConfigProvider>();
-    } catch (_) {
-      config = AppConfigProvider();
-    }
-    final isDark = config.isDarkMode;
-
-    return Container(
-      width: 280,
-      color: isDark ? const Color(0xFF0F172A) : const Color(0xFFFCFDFF),
-      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Image.asset(
-                'assets/images/logo.png',
-                height: 44,
-                fit: BoxFit.contain,
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'Kanavu Illam',
-                style: TextStyle(
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ).animate().fadeIn(duration: 350.ms).slideX(begin: -0.2),
-          const SizedBox(height: 30),
-          Expanded(
-            child: ListView.separated(
-              itemCount: visibleIndices.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 6),
-              itemBuilder: (context, i) {
-                final realIndex = visibleIndices[i];
-                final item = _navItems[realIndex];
-                final isActive = realIndex == selectedIndex;
-                return _SidebarItem(
-                  icon: item.icon,
-                  label: item.label,
-                  isActive: isActive,
-                  onTap: () => onTap(realIndex),
-                  delay: i * 50,
-                  isDark: isDark,
-                );
-              },
-            ),
-          ),
-          Divider(
-            color: isDark ? Colors.white24 : const Color(0xFFE2E8F0),
-            thickness: 1,
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              const CircleAvatar(
-                radius: 14,
-                backgroundColor: Color(0xFFFBBF24),
-                child: Text(
-                  'Ki',
-                  style: TextStyle(
-                    color: Color(0xFF0F172A),
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'Kanavu Illam v1.0',
-                style: TextStyle(
-                  color: isDark ? Colors.white70 : const Color(0xFF64748B),
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SidebarItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
-  final int delay;
-  final bool isDark;
-
-  const _SidebarItem({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-    required this.onTap,
-    required this.delay,
-    this.isDark = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isActive
-              ? (isDark
-                  ? const Color(0xFFFBBF24).withValues(alpha: 0.15)
-                  : const Color(0xFFE58A18).withValues(alpha: 0.12))
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          border: isActive
-              ? Border.all(
-                  color: isDark
-                      ? const Color(0xFFFBBF24).withValues(alpha: 0.35)
-                      : const Color(0xFFE58A18).withValues(alpha: 0.30),
-                  width: 1)
-              : null,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              size: 22,
-              color: isActive
-                  ? (isDark ? const Color(0xFFFCD34D) : const Color(0xFFD97706))
-                  : (isDark ? Colors.white70 : const Color(0xFF64748B)),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
-                  color: isActive
-                      ? (isDark ? Colors.white : const Color(0xFF0F172A))
-                      : (isDark ? Colors.white70 : const Color(0xFF64748B)),
-                  letterSpacing: 0.1,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-      ),
-    )
-        .animate()
-        .fadeIn(delay: Duration(milliseconds: delay))
-        .slideX(begin: -0.1, end: 0);
   }
 }
 

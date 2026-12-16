@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../services/api_service.dart';
 
-const _accent = Color(0xFF6366F1);
+const _accent = Color(0xFFE58A18);
 const _textPri = Color(0xFF0F172A);
 const _textSec = Color(0xFF64748B);
 
@@ -35,7 +35,7 @@ final List<MaterialBrand> allMaterials = [
       unit: 'bag',
       location: 'All India',
       icon: Icons.shopping_bag_outlined,
-      color: const Color(0xFF059669)),
+      color: const Color(0xFF16A34A)),
   MaterialBrand(
       name: 'Ambuja Plus',
       brand: 'Ambuja Cements',
@@ -44,7 +44,7 @@ final List<MaterialBrand> allMaterials = [
       unit: 'bag',
       location: 'North India',
       icon: Icons.shopping_bag_outlined,
-      color: const Color(0xFFDC2626)),
+      color: const Color(0xFFC2410C)),
   MaterialBrand(
       name: 'Ramco Super Grade',
       brand: 'Ramco',
@@ -62,7 +62,7 @@ final List<MaterialBrand> allMaterials = [
       unit: 'bag',
       location: 'South India',
       icon: Icons.shopping_bag_outlined,
-      color: const Color(0xFF059669)),
+      color: const Color(0xFF16A34A)),
 
   // STEEL
   MaterialBrand(
@@ -158,7 +158,7 @@ final List<MaterialBrand> allMaterials = [
       unit: 'pcs',
       location: 'Tamil Nadu',
       icon: Icons.view_in_ar_rounded,
-      color: const Color(0xFFDC2626)),
+      color: const Color(0xFFC2410C)),
   MaterialBrand(
       name: 'Country Red Clay Bricks',
       brand: 'Local Kiln',
@@ -187,7 +187,7 @@ final List<MaterialBrand> allMaterials = [
       unit: 'liter',
       location: 'Pan India',
       icon: Icons.format_paint_rounded,
-      color: const Color(0xFF059669)),
+      color: const Color(0xFF16A34A)),
   MaterialBrand(
       name: 'Asian Paints Apex WeatherProof',
       brand: 'Asian Paints',
@@ -412,30 +412,30 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
   }
 
   static Color _getColorForType(String? type) {
-    if (type == null) return const Color(0xFF6366F1);
+    if (type == null) return const Color(0xFFE58A18);
     switch (type.toLowerCase()) {
       case 'cement':
-        return const Color(0xFF8B5CF6);
+        return const Color(0xFF64748B);
       case 'steel':
         return const Color(0xFF1E40AF);
       case 'sand':
       case 'aggregate':
         return const Color(0xFFD97706);
       case 'bricks':
-        return const Color(0xFFDC2626);
+        return const Color(0xFFC2410C);
       case 'paint':
-        return const Color(0xFF059669);
+        return const Color(0xFF16A34A);
       case 'tiles':
         return const Color(0xFF0891B2);
       case 'electrical':
-        return const Color(0xFFEAB308);
+        return const Color(0xFFE58A18);
       case 'plumbing':
         return const Color(0xFF2563EB);
       case 'doors':
       case 'windows':
         return const Color(0xFF92400E);
       default:
-        return const Color(0xFF6366F1);
+        return const Color(0xFFE58A18);
     }
   }
 
@@ -501,54 +501,22 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textPri = isDark ? Colors.white : _textPri;
+    final textSec = isDark ? const Color(0xFF94A3B8) : _textSec;
+    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final dividerCol = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
     final localMatches = _filteredMaterials;
     final hasResults = localMatches.isNotEmpty || _liveResults.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'Search materials (e.g. cement, steel, sand, paint...)',
-              style: TextStyle(
-                color: _textSec,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(100),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.bolt_rounded, size: 12, color: Color(0xFF059669)),
-                  SizedBox(width: 3),
-                  Text(
-                    'TN Live Market',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF059669),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-
         // Search Input Bar
         Container(
           height: 54,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: cardBg,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _accent.withValues(alpha: 0.18),
@@ -565,7 +533,7 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
           child: Row(
             children: [
               const SizedBox(width: 14),
-              const Icon(Icons.search_rounded, color: _textSec, size: 22),
+              Icon(Icons.search_rounded, color: textSec, size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: TextField(
@@ -577,13 +545,14 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
                     });
                   },
                   onSubmitted: (val) => _searchLiveMarket(val),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w600,
-                    color: _textPri,
+                    color: textPri,
                   ),
                   decoration: const InputDecoration(
-                    hintText: 'Type brand or material (e.g. Priya, UltraTech)...',
+                    hintText:
+                        'Type brand or material (e.g. Priya, UltraTech)...',
                     hintStyle: TextStyle(
                       color: Color(0xFF94A3B8),
                       fontSize: 13.5,
@@ -623,7 +592,7 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
                   padding: const EdgeInsets.only(right: 8.0),
                   child: TextButton.icon(
                     style: TextButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
+                      backgroundColor: const Color(0xFFE58A18),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 6),
@@ -635,8 +604,8 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
                     icon: const Icon(Icons.search_rounded, size: 14),
                     label: const Text(
                       'Live',
-                      style: TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w700),
+                      style:
+                          TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                     ),
                     onPressed: () => _searchLiveMarket(_searchQuery),
                   ),
@@ -650,7 +619,7 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
           const SizedBox(height: 12),
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardBg,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: _accent.withValues(alpha: 0.12),
@@ -669,7 +638,7 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
               physics: const NeverScrollableScrollPhysics(),
               itemCount: _liveResults.length + localMatches.length,
               separatorBuilder: (context, index) =>
-                  const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                  Divider(height: 1, color: dividerCol),
               itemBuilder: (context, index) {
                 final isLive = index < _liveResults.length;
                 final b = isLive
@@ -687,14 +656,14 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
                     children: [
                       Expanded(
                         child: Text(
-                          b.name.toUpperCase(),
-                          style: const TextStyle(
-                            color: _textPri,
+                          b.name,
+                          style: TextStyle(
+                            color: textPri,
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
+                          softWrap: true,
                         ),
                       ),
                       if (b.isLiveResult)
@@ -702,8 +671,8 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981)
-                                .withValues(alpha: 0.12),
+                            color:
+                                const Color(0xFF10B981).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: const Text(
@@ -711,7 +680,7 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
                             style: TextStyle(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF059669),
+                              color: Color(0xFF16A34A),
                             ),
                           ),
                         ),
@@ -719,8 +688,8 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
                   ),
                   subtitle: Text(
                     '${b.brand} • ₹${b.price.toInt()}/${b.unit} (${b.location})',
-                    style: const TextStyle(
-                      color: _textSec,
+                    style: TextStyle(
+                      color: textSec,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w500,
                     ),
@@ -736,7 +705,7 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
                       FocusScope.of(context).unfocus();
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
+                      backgroundColor: const Color(0xFFE58A18),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
@@ -764,10 +733,10 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
             child: Center(
               child: Column(
                 children: [
-                  const Text(
+                  Text(
                     'No local match found. Search live Tamil Nadu market rates?',
                     style: TextStyle(
-                      color: _textSec,
+                      color: textSec,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
@@ -778,7 +747,7 @@ class _MaterialSearchWidgetState extends State<MaterialSearchWidget> {
                     icon: const Icon(Icons.bolt_rounded, size: 16),
                     label: Text('Fetch Live Rates for "$_searchQuery"'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
+                      backgroundColor: const Color(0xFFE58A18),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(

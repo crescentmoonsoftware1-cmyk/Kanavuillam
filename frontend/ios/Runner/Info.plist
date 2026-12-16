@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Kanavu Illam needs camera access to capture 2D floor plan photos for 3D, Vastu, and cost analysis.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Kanavu Illam needs photo library access to upload your 2D floor plan images for analysis.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Kanavu Illam needs permission to save generated architectural reports and images to your library.</string>
 </dict>
 </plist>

@@ -8,7 +8,7 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_decor.dart';
 import '../services/pdf_service.dart';
 import '../services/api_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'feedback_screen.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -61,11 +61,11 @@ class _DownloadScreenState extends State<DownloadScreen> {
     }
     final isTamil = config.isTamil;
     final isDark = config.isDarkMode;
-    final cardColor = isDark ? const Color(0xFF1C1C1E) : AppColors.card;
+    final cardColor = isDark ? const Color(0xFF131B2E) : AppColors.card;
     final primaryTextColor = isDark ? Colors.white : AppColors.inkPrimary;
     final secondaryTextColor =
-        isDark ? const Color(0xFFA1A1AA) : AppColors.inkQuiet;
-    final borderColor = isDark ? const Color(0xFF2E2E32) : AppColors.cardBorder;
+        isDark ? const Color(0xFF94A3B8) : AppColors.inkQuiet;
+    final borderColor = isDark ? const Color(0xFF1E293B) : AppColors.cardBorder;
 
     const String planName = 'Kanavu Illam';
     final modelData =
@@ -77,20 +77,19 @@ class _DownloadScreenState extends State<DownloadScreen> {
     final double l = (project['height'] as num?)?.toDouble() ??
         (project['length_ft'] as num?)?.toDouble() ??
         0.0;
-    final double totalArea = (w > 0 && l > 0)
-        ? (w * l)
+    final int wInt = w.round();
+    final int lInt = l.round();
+    final double totalArea = (wInt > 0 && lInt > 0)
+        ? (wInt * lInt).toDouble()
         : ((project['area'] as num?)?.toDouble() ?? 1200.0);
-    final String dimsText = (w > 0 && l > 0)
-        ? '${w.toInt()}\' × ${l.toInt()}\' '
-        : 'Standard Floor';
+    final String dimsText =
+        (wInt > 0 && lInt > 0) ? '$wInt\' × $lInt\'' : 'Standard Floor';
     final createdAt = _formatDate(widget.projectData['created_at']?.toString());
 
     return Scaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF14171F) : AppColors.canvasGradientTop,
       body: Container(
         decoration: BoxDecoration(
-          gradient: isDark ? null : AppColors.canvasGradient,
+          gradient: config.canvasGradient,
         ),
         child: SafeArea(
           child: Center(
@@ -119,10 +118,8 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                     fontWeight: FontWeight.w700,
                                     color: primaryTextColor,
                                     letterSpacing: -0.3,
-                                    height: 1.1,
+                                    height: 1.15,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
@@ -145,12 +142,12 @@ class _DownloadScreenState extends State<DownloadScreen> {
                             padding: const EdgeInsets.all(2),
                             decoration: BoxDecoration(
                               color: isDark
-                                  ? const Color(0xFF27272A)
+                                  ? const Color(0xFF1E293B)
                                   : AppColors.card,
                               borderRadius: BorderRadius.circular(100),
                               border: Border.all(
                                 color: isDark
-                                    ? const Color(0xFF3F3F46)
+                                    ? const Color(0xFF334155)
                                     : AppColors.borderLight,
                               ),
                             ),
@@ -167,7 +164,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                     decoration: BoxDecoration(
                                       color: !isTamil
                                           ? (isDark
-                                              ? const Color(0xFF3F3F46)
+                                              ? const Color(0xFF334155)
                                               : AppColors.inkDark)
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(100),
@@ -180,7 +177,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                         color: !isTamil
                                             ? Colors.white
                                             : (isDark
-                                                ? const Color(0xFFA1A1AA)
+                                                ? const Color(0xFF94A3B8)
                                                 : AppColors.inkMuted),
                                       ),
                                     ),
@@ -196,7 +193,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                     decoration: BoxDecoration(
                                       color: isTamil
                                           ? (isDark
-                                              ? const Color(0xFF3F3F46)
+                                              ? const Color(0xFF334155)
                                               : AppColors.inkDark)
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(100),
@@ -209,7 +206,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                         color: isTamil
                                             ? Colors.white
                                             : (isDark
-                                                ? const Color(0xFFA1A1AA)
+                                                ? const Color(0xFF94A3B8)
                                                 : AppColors.inkMuted),
                                       ),
                                     ),
@@ -295,260 +292,276 @@ class _DownloadScreenState extends State<DownloadScreen> {
                             Container(
                               width: double.infinity,
                               padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: isDark ? cardColor : AppColors.card,
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                            color: isDark ? borderColor : AppColors.cardBorder),
-                        boxShadow: AppColors.coolShadow,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: AppColors.badgeSlate,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.home_work_rounded,
-                                  color: Colors.white,
-                                  size: 24,
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      isTamil
-                                          ? 'கனவு இல்லம் விரிவான அறிக்கை'
-                                          : 'Comprehensive Project Report',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                        color: isDark
-                                            ? primaryTextColor
-                                            : AppColors.inkPrimary,
-                                        letterSpacing: -0.2,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      isTamil
-                                          ? 'அனைத்து அறிக்கைகளும் ஒரே தொழில்முறை PDF-ல்'
-                                          : '3D, Vastu, Cost & Structural combined in one file',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: isDark
-                                            ? secondaryTextColor
-                                            : AppColors.inkQuiet,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          // 3-Column stats row
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 12),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF27272A)
-                                  : AppColors.innerPanel,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                  color: isDark
-                                      ? borderColor
-                                      : AppColors.cardBorder),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                _buildHeroMeta(
-                                  label: isTamil ? 'அளவு' : 'Plot Size',
-                                  value: dimsText,
-                                  isDark: isDark,
-                                  primaryTextColor: isDark
-                                      ? primaryTextColor
-                                      : AppColors.inkPrimary,
-                                  secondaryTextColor: isDark
-                                      ? secondaryTextColor
-                                      : AppColors.inkQuiet,
-                                ),
-                                Container(
-                                    width: 1,
-                                    height: 26,
+                              decoration: BoxDecoration(
+                                color: isDark ? cardColor : AppColors.card,
+                                borderRadius: BorderRadius.circular(28),
+                                border: Border.all(
                                     color: isDark
                                         ? borderColor
                                         : AppColors.cardBorder),
-                                _buildHeroMeta(
-                                  label: isTamil ? 'பரப்பளவு' : 'Built-up Area',
-                                  value: '${totalArea.toInt()} sq ft',
-                                  isDark: isDark,
-                                  primaryTextColor: isDark
-                                      ? primaryTextColor
-                                      : AppColors.inkPrimary,
-                                  secondaryTextColor: isDark
-                                      ? secondaryTextColor
-                                      : AppColors.inkQuiet,
-                                ),
-                                Container(
-                                    width: 1,
-                                    height: 26,
-                                    color: isDark
-                                        ? borderColor
-                                        : AppColors.cardBorder),
-                                _buildHeroMeta(
-                                  label: isTamil ? 'நாள்' : 'Date',
-                                  value: createdAt,
-                                  isDark: isDark,
-                                  primaryTextColor: isDark
-                                      ? primaryTextColor
-                                      : AppColors.inkPrimary,
-                                  secondaryTextColor: isDark
-                                      ? secondaryTextColor
-                                      : AppColors.inkQuiet,
-                                ),
-                              ],
+                                boxShadow: AppColors.coolShadow,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.badgeSlate,
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: const Icon(
+                                          Icons.home_work_rounded,
+                                          color: Colors.white,
+                                          size: 24,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              isTamil
+                                                  ? 'கனவு இல்லம் விரிவான அறிக்கை'
+                                                  : 'Comprehensive Project Report',
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w700,
+                                                color: isDark
+                                                    ? primaryTextColor
+                                                    : AppColors.inkPrimary,
+                                                letterSpacing: -0.2,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              isTamil
+                                                  ? 'அனைத்து அறிக்கைகளும் ஒரே தொழில்முறை PDF-ல்'
+                                                  : '3D, Vastu, Cost & Structural combined in one file',
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w500,
+                                                color: isDark
+                                                    ? secondaryTextColor
+                                                    : AppColors.inkQuiet,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 16),
+                                  // 3-Column stats row (flattened with subtle 1px dividers)
+                                  Divider(
+                                      height: 1,
+                                      color: isDark
+                                          ? borderColor
+                                          : AppColors.cardBorder),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 14),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        _buildHeroMeta(
+                                          label: isTamil ? 'அளவு' : 'Plot Size',
+                                          value: dimsText,
+                                          isDark: isDark,
+                                          primaryTextColor: isDark
+                                              ? primaryTextColor
+                                              : AppColors.inkPrimary,
+                                          secondaryTextColor: isDark
+                                              ? secondaryTextColor
+                                              : AppColors.inkQuiet,
+                                        ),
+                                        Container(
+                                            width: 1,
+                                            height: 26,
+                                            color: isDark
+                                                ? borderColor
+                                                : AppColors.cardBorder),
+                                        _buildHeroMeta(
+                                          label: isTamil
+                                              ? 'பரப்பளவு'
+                                              : 'Built-up Area',
+                                          value: '${totalArea.toInt()} sq ft',
+                                          isDark: isDark,
+                                          primaryTextColor: isDark
+                                              ? primaryTextColor
+                                              : AppColors.inkPrimary,
+                                          secondaryTextColor: isDark
+                                              ? secondaryTextColor
+                                              : AppColors.inkQuiet,
+                                        ),
+                                        Container(
+                                            width: 1,
+                                            height: 26,
+                                            color: isDark
+                                                ? borderColor
+                                                : AppColors.cardBorder),
+                                        _buildHeroMeta(
+                                          label: isTamil ? 'நாள்' : 'Date',
+                                          value: createdAt,
+                                          isDark: isDark,
+                                          primaryTextColor: isDark
+                                              ? primaryTextColor
+                                              : AppColors.inkPrimary,
+                                          secondaryTextColor: isDark
+                                              ? secondaryTextColor
+                                              : AppColors.inkQuiet,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Divider(
+                                      height: 1,
+                                      color: isDark
+                                          ? borderColor
+                                          : AppColors.cardBorder),
+                                  const SizedBox(height: 16),
+
+                                  // Full-width Amber Pill Button: Download Full PDF Report
+                                  AppDecor.primaryPillButton(
+                                    label: isTamil
+                                        ? 'முழு அறிக்கையை பதிவிறக்கு (PDF)'
+                                        : 'Download Full PDF Report',
+                                    isLoading: _isGeneratingPdf,
+                                    onTap: () => _downloadAll(
+                                        context, widget.projectData),
+                                    icon: Icons.file_download_outlined,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 16),
+                            const SizedBox(height: 24),
 
-                          // Full-width Amber Pill Button: Download Full PDF Report
-                          AppDecor.primaryPillButton(
-                            label: isTamil
-                                ? 'முழு அறிக்கையை பதிவிறக்கு (PDF)'
-                                : 'Download Full PDF Report',
-                            isLoading: _isGeneratingPdf,
-                            onTap: () =>
-                                _downloadAll(context, widget.projectData),
-                            icon: Icons.file_download_outlined,
-                          ),
-                        ],
+                            Text(
+                              isTamil
+                                  ? 'அறிக்கையின் உள்ளடக்கங்கள்'
+                                  : 'Included Deliverables',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: isDark
+                                    ? secondaryTextColor
+                                    : AppColors.inkQuiet,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+
+                            // ── DELIVERABLE CARDS ─────────────────────────────────────
+                            _buildDeliverableCard(
+                              icon: Icons.view_in_ar_rounded,
+                              title: isTamil
+                                  ? '3D கட்டிட மாதிரி & தோற்றங்கள்'
+                                  : '3D Architectural Model',
+                              subtitle: isTamil
+                                  ? 'முழுமையான 3D தள வடிவமைப்பு மற்றும் ஐசோமெட்ரிக் தோற்றம்'
+                                  : 'Photorealistic isometric views & multi-floor architecture',
+                              tag: isTamil ? 'சேர்க்கப்பட்டது' : 'Included',
+                              actionLabel: isTamil ? 'PDF' : 'PDF',
+                              isLoading:
+                                  _activeSingleDownload == '3D Perspective',
+                              onDownload: () => _downloadSingle(context,
+                                  '3D Perspective', widget.projectData),
+                              cardColor: cardColor,
+                              borderColor: borderColor,
+                              primaryTextColor: primaryTextColor,
+                              secondaryTextColor: secondaryTextColor,
+                              isDark: isDark,
+                            ),
+                            const SizedBox(height: 10),
+
+                            _buildDeliverableCard(
+                              icon: Icons.explore_rounded,
+                              title: isTamil
+                                  ? 'வாஸ்து பகுப்பாய்வு & திருத்தங்கள்'
+                                  : 'Vastu Compliance & Score',
+                              subtitle: isTamil
+                                  ? 'அறை வாரியான திசைகள், வாஸ்து மதிப்பெண் மற்றும் பரிகாரங்கள்'
+                                  : 'Directional room scores, energy matrix & remedial guidance',
+                              tag: isTamil ? 'சேர்க்கப்பட்டது' : 'Included',
+                              actionLabel: isTamil ? 'PDF' : 'PDF',
+                              isLoading:
+                                  _activeSingleDownload == 'Vastu Analysis',
+                              onDownload: () => _downloadSingle(context,
+                                  'Vastu Analysis', widget.projectData),
+                              cardColor: cardColor,
+                              borderColor: borderColor,
+                              primaryTextColor: primaryTextColor,
+                              secondaryTextColor: secondaryTextColor,
+                              isDark: isDark,
+                            ),
+                            const SizedBox(height: 10),
+
+                            _buildDeliverableCard(
+                              icon: Icons.calculate_rounded,
+                              title: isTamil
+                                  ? 'செலவு மதிப்பீடு & BOQ அறிக்கை'
+                                  : 'Cost & Material BOQ',
+                              subtitle: isTamil
+                                  ? 'பொருள் வாரியான செலவுகள், கூலி நிலைகள் மற்றும் நேரலை கட்டணங்கள்'
+                                  : 'Stage-wise estimates, civil labor & Tamil Nadu material rates',
+                              tag: isTamil ? 'சேர்க்கப்பட்டது' : 'Included',
+                              actionLabel: isTamil ? 'PDF' : 'PDF',
+                              isLoading:
+                                  _activeSingleDownload == 'Cost Estimation',
+                              onDownload: () => _downloadSingle(context,
+                                  'Cost Estimation', widget.projectData),
+                              cardColor: cardColor,
+                              borderColor: borderColor,
+                              primaryTextColor: primaryTextColor,
+                              secondaryTextColor: secondaryTextColor,
+                              isDark: isDark,
+                            ),
+                            const SizedBox(height: 10),
+
+                            _buildDeliverableCard(
+                              icon: Icons.foundation_rounded,
+                              title: isTamil
+                                  ? 'கட்டமைப்பு & கம்பிகள் விவரக்குறிப்பு'
+                                  : 'Structural & Rebar Design',
+                              subtitle: isTamil
+                                  ? 'தூண்கள், அடித்தளம், பீம்கள் விவரங்கள் மற்றும் IS:456 பாதுகாப்பு'
+                                  : 'Footings, columns, beams, bar bending & earthquake safety',
+                              tag: isTamil ? 'சேர்க்கப்பட்டது' : 'Included',
+                              actionLabel: isTamil ? 'PDF' : 'PDF',
+                              isLoading:
+                                  _activeSingleDownload == 'Structural Report',
+                              onDownload: () => _downloadSingle(context,
+                                  'Structural Report', widget.projectData),
+                              cardColor: cardColor,
+                              borderColor: borderColor,
+                              primaryTextColor: primaryTextColor,
+                              secondaryTextColor: secondaryTextColor,
+                              isDark: isDark,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-
-                    Text(
-                      isTamil
-                          ? 'அறிக்கையின் உள்ளடக்கங்கள்'
-                          : 'INCLUDED DELIVERABLES',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? secondaryTextColor : AppColors.inkQuiet,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // ── DELIVERABLE CARDS ─────────────────────────────────────
-                    _buildDeliverableCard(
-                      icon: Icons.view_in_ar_rounded,
-                      title: isTamil
-                          ? '3D கட்டிட மாதிரி & தோற்றங்கள்'
-                          : '3D Architectural Model & Views',
-                      subtitle: isTamil
-                          ? 'முழுமையான 3D தள வடிவமைப்பு மற்றும் ஐசோமெட்ரிக் தோற்றம்'
-                          : 'Photorealistic isometric views & multi-floor architecture',
-                      tag: isTamil ? 'சேர்க்கப்பட்டது' : 'Included',
-                      actionLabel: isTamil ? 'PDF' : 'PDF',
-                      isLoading: _activeSingleDownload == '3D Perspective',
-                      onDownload: () => _downloadSingle(
-                          context, '3D Perspective', widget.projectData),
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      primaryTextColor: primaryTextColor,
-                      secondaryTextColor: secondaryTextColor,
-                      isDark: isDark,
-                    ),
-                    const SizedBox(height: 10),
-
-                    _buildDeliverableCard(
-                      icon: Icons.explore_rounded,
-                      title: isTamil
-                          ? 'வாஸ்து பகுப்பாய்வு & திருத்தங்கள்'
-                          : 'Vastu Shastra Compliance & Score',
-                      subtitle: isTamil
-                          ? 'அறை வாரியான திசைகள், வாஸ்து மதிப்பெண் மற்றும் பரிகாரங்கள்'
-                          : 'Directional room scores, energy matrix & remedial guidance',
-                      tag: isTamil ? 'சேர்க்கப்பட்டது' : 'Included',
-                      actionLabel: isTamil ? 'PDF' : 'PDF',
-                      isLoading: _activeSingleDownload == 'Vastu Analysis',
-                      onDownload: () => _downloadSingle(
-                          context, 'Vastu Analysis', widget.projectData),
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      primaryTextColor: primaryTextColor,
-                      secondaryTextColor: secondaryTextColor,
-                      isDark: isDark,
-                    ),
-                    const SizedBox(height: 10),
-
-                    _buildDeliverableCard(
-                      icon: Icons.calculate_rounded,
-                      title: isTamil
-                          ? 'செலவு மதிப்பீடு & BOQ அறிக்கை'
-                          : 'Cost Breakdown & Material BOQ',
-                      subtitle: isTamil
-                          ? 'பொருள் வாரியான செலவுகள், கூலி நிலைகள் மற்றும் நேரலை கட்டணங்கள்'
-                          : 'Stage-wise estimates, civil labor & Tamil Nadu material rates',
-                      tag: isTamil ? 'சேர்க்கப்பட்டது' : 'Included',
-                      actionLabel: isTamil ? 'PDF' : 'PDF',
-                      isLoading: _activeSingleDownload == 'Cost Estimation',
-                      onDownload: () => _downloadSingle(
-                          context, 'Cost Estimation', widget.projectData),
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      primaryTextColor: primaryTextColor,
-                      secondaryTextColor: secondaryTextColor,
-                      isDark: isDark,
-                    ),
-                    const SizedBox(height: 10),
-
-                    _buildDeliverableCard(
-                      icon: Icons.foundation_rounded,
-                      title: isTamil
-                          ? 'கட்டமைப்பு & கம்பிகள் விவரக்குறிப்பு'
-                          : 'Structural Design & Rebar Schedule',
-                      subtitle: isTamil
-                          ? 'தூண்கள், அடித்தளம், பீம்கள் விவரங்கள் மற்றும் IS:456 பாதுகாப்பு'
-                          : 'Footings, columns, beams, bar bending & earthquake safety',
-                      tag: isTamil ? 'சேர்க்கப்பட்டது' : 'Included',
-                      actionLabel: isTamil ? 'PDF' : 'PDF',
-                      isLoading: _activeSingleDownload == 'Structural Report',
-                      onDownload: () => _downloadSingle(
-                          context, 'Structural Report', widget.projectData),
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      primaryTextColor: primaryTextColor,
-                      secondaryTextColor: secondaryTextColor,
-                      isDark: isDark,
                     ),
                   ],
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
-    ),
-  ),
-),
-),
-);
+    );
   }
 
   // ── Main Tab Pill Builder ──────────────────────────────────────────────────
@@ -567,12 +580,12 @@ class _DownloadScreenState extends State<DownloadScreen> {
         decoration: BoxDecoration(
           color: isActive
               ? (isDark ? Colors.white : AppColors.inkDark)
-              : (isDark ? const Color(0xFF27272A) : AppColors.card),
+              : (isDark ? const Color(0xFF1E293B) : AppColors.card),
           borderRadius: BorderRadius.circular(100),
           border: Border.all(
             color: isActive
                 ? (isDark ? Colors.white : AppColors.inkDark)
-                : (isDark ? const Color(0xFF3F3F46) : AppColors.borderLight),
+                : (isDark ? const Color(0xFF334155) : AppColors.borderLight),
             width: 1.0,
           ),
           boxShadow: isActive
@@ -595,9 +608,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
               fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
               color: isActive
                   ? (isDark ? Colors.black : Colors.white)
-                  : (isDark
-                      ? const Color(0xFFA1A1AA)
-                      : AppColors.inkMuted),
+                  : (isDark ? const Color(0xFF94A3B8) : AppColors.inkMuted),
             ),
           ),
         ),
@@ -653,15 +664,14 @@ class _DownloadScreenState extends State<DownloadScreen> {
   }) {
     return InkWell(
       onTap: null,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: isDark ? cardColor : AppColors.card,
-          borderRadius: BorderRadius.circular(22),
-          border:
-              Border.all(color: isDark ? borderColor : AppColors.cardBorder),
-          boxShadow: AppColors.coolShadow,
+          color: isDark
+              ? cardColor.withValues(alpha: 0.6)
+              : AppColors.card.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -692,8 +702,8 @@ class _DownloadScreenState extends State<DownloadScreen> {
                       fontWeight: FontWeight.w700,
                       color: isDark ? primaryTextColor : AppColors.inkPrimary,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                    softWrap: true,
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -701,23 +711,19 @@ class _DownloadScreenState extends State<DownloadScreen> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
-                      color:
-                          isDark ? secondaryTextColor : AppColors.inkQuiet,
+                      color: isDark ? secondaryTextColor : AppColors.inkQuiet,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                    softWrap: true,
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF27272A)
-                    : AppColors.innerPanel,
+                color: isDark ? const Color(0xFF1E293B) : AppColors.innerPanel,
                 borderRadius: BorderRadius.circular(100),
                 border: Border.all(
                   color: isDark ? borderColor : AppColors.cardBorder,
@@ -738,7 +744,9 @@ class _DownloadScreenState extends State<DownloadScreen> {
                   Icon(
                     Icons.check_circle_rounded,
                     size: 13,
-                    color: isDark ? const Color(0xFF10B981) : const Color(0xFF16A34A),
+                    color: isDark
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFF16A34A),
                   ),
                 ],
               ),
@@ -944,12 +952,23 @@ class _DownloadScreenState extends State<DownloadScreen> {
   }
 
   Future<String?> _askVastuLanguage(BuildContext context) async {
+    AppConfigProvider config;
+    try {
+      config = context.read<AppConfigProvider>();
+    } catch (_) {
+      config = AppConfigProvider();
+    }
+    final isTamil = config.isTamil;
+
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Vastu Language / வாஸ்து மொழி'),
-        content: const Text(
-            'Which language do you want for the Vastu report in the PDF?\n\nPDF-ல் வாஸ்து அறிக்கை எந்த மொழியில் வேண்டும்?'),
+        title: Text(isTamil ? 'வாஸ்து மொழி' : 'Vastu Language'),
+        content: Text(
+          isTamil
+              ? 'PDF-ல் வாஸ்து அறிக்கை எந்த மொழியில் வேண்டும்?'
+              : 'Which language do you want for the Vastu report in the PDF?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'English'),
@@ -957,7 +976,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'Tamil'),
-            child: const Text('Tamil'),
+            child: const Text('தமிழ்'),
           ),
         ],
       ),
@@ -966,14 +985,27 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
   Future<void> _downloadAll(BuildContext ctx, Map<String, dynamic> data) async {
     setState(() => _isGeneratingPdf = true);
+    AppConfigProvider config;
+    try {
+      config = context.read<AppConfigProvider>();
+    } catch (_) {
+      config = AppConfigProvider();
+    }
+
     if (widget.selectedReportIds.isEmpty ||
         widget.selectedReportIds.contains('vastu')) {
       final lang = await _askVastuLanguage(ctx);
       if (lang == null || !mounted) return;
 
       if (lang == 'Tamil') {
-        _showSnack(context, 'Translating Vastu to Tamil... Please wait.',
-            isSuccess: true);
+        _showSnack(
+          context,
+          config.tr(
+            'Translating Vastu to Tamil... Please wait.',
+            'வாஸ்து அறிக்கை தமிழில் மொழிபெயர்க்கப்படுகிறது... காத்திருக்கவும்.',
+          ),
+          isSuccess: true,
+        );
         try {
           final newVastu = await ApiService()
               .analyzeVastu(data['id'].toString(), lang: 'Tamil')
@@ -995,8 +1027,14 @@ class _DownloadScreenState extends State<DownloadScreen> {
     if (!mounted) return;
     final filename = 'kanavu_illam_report.pdf';
 
-    _showSnack(context, 'Generating Comprehensive Report PDF... Please wait.',
-        isSuccess: true);
+    _showSnack(
+      context,
+      config.tr(
+        'Generating Comprehensive Report PDF... Please wait.',
+        'விரிவான அறிக்கை PDF உருவாக்கப்படுகிறது... காத்திருக்கவும்.',
+      ),
+      isSuccess: true,
+    );
 
     try {
       final completeData = Map<String, dynamic>.from(data);
@@ -1063,6 +1101,13 @@ class _DownloadScreenState extends State<DownloadScreen> {
     Map<String, dynamic> data,
   ) async {
     setState(() => _activeSingleDownload = label);
+    AppConfigProvider config;
+    try {
+      config = context.read<AppConfigProvider>();
+    } catch (_) {
+      config = AppConfigProvider();
+    }
+
     if (label == 'Full Project Report') {
       await _downloadAll(ctx, data);
       return;
@@ -1073,8 +1118,14 @@ class _DownloadScreenState extends State<DownloadScreen> {
       if (lang == null || !mounted) return;
 
       if (lang == 'Tamil') {
-        _showSnack(context, 'Translating Vastu to Tamil... Please wait.',
-            isSuccess: true);
+        _showSnack(
+          context,
+          config.tr(
+            'Translating Vastu to Tamil... Please wait.',
+            'வாஸ்து அறிக்கை தமிழில் மொழிபெயர்க்கப்படுகிறது... காத்திருக்கவும்.',
+          ),
+          isSuccess: true,
+        );
         try {
           final newVastu = await ApiService()
               .analyzeVastu(data['id'].toString(), lang: 'Tamil')
@@ -1117,8 +1168,14 @@ class _DownloadScreenState extends State<DownloadScreen> {
     }
 
     if (!mounted) return;
-    _showSnack(context, 'Generating $label PDF... Please wait.',
-        isSuccess: true);
+    _showSnack(
+      context,
+      config.tr(
+        'Generating $label PDF... Please wait.',
+        '$label PDF உருவாக்கப்படுகிறது... காத்திருக்கவும்.',
+      ),
+      isSuccess: true,
+    );
 
     try {
       final bytes = await _createPdf(docTitle, content);
@@ -1158,7 +1215,6 @@ class _DownloadScreenState extends State<DownloadScreen> {
       }
     } catch (_) {}
   }
-
 
   void _showSnack(BuildContext ctx, String msg,
       {bool isSuccess = false, bool isError = false}) {

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -73,9 +74,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           prefs.getString('user_name') ??
           (currentEmail.isNotEmpty ? currentEmail.split('@').first : 'User');
 
-      final savedPhone = (meta?['phone'] as String?) ??
-          prefs.getString('user_phone') ??
-          '';
+      final savedPhone =
+          (meta?['phone'] as String?) ?? prefs.getString('user_phone') ?? '';
 
       final savedLocation = prefs.getString('user_location') ??
           prefs.getString('user_address') ??
@@ -122,7 +122,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       int spend = 0;
       for (final p in fetched) {
         String rawName = p['name']?.toString() ?? '';
-        int amount = 1;
+        int amount = 500;
         if (rawName.contains('|')) {
           final parts = rawName.split('|');
           if (parts.length > 2) {
@@ -227,11 +227,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(width: 12),
                     Text(
                       config.tr('Edit Profile', 'சுயவிவரம் திருத்து'),
-                      style: GoogleFonts.syne(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color:
-                            isDark ? Colors.white : const Color(0xFF1B212F),
+                        color: isDark ? Colors.white : const Color(0xFF1B212F),
                       ),
                     ),
                   ],
@@ -294,7 +293,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       final newName = nameController.text.trim();
                       final newPhone = phoneController.text.trim();
                       final newLocation = locationController.text.trim();
-                      final newEmail = emailController.text.trim().toLowerCase();
+                      final newEmail =
+                          emailController.text.trim().toLowerCase();
 
                       final prefs = await SharedPreferences.getInstance();
                       if (newName.isNotEmpty) {
@@ -396,7 +396,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Icon(
                 icon,
                 size: 18,
-                color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
+                color:
+                    isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -412,7 +413,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     hintText: hintText,
                     hintStyle: GoogleFonts.inter(
                       fontSize: 14,
-                      color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
+                      color: isDark
+                          ? const Color(0xFF64748B)
+                          : const Color(0xFF94A3B8),
                     ),
                     border: InputBorder.none,
                     isDense: true,
@@ -428,45 +431,531 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // ─── HELP & SUPPORT DIALOG ───────────────────────────────────────────────
+  // ─── HELP & SUPPORT BOTTOM SHEET (Interactive FAQs & Direct Contact) ─────
   void _showHelpDialog(BuildContext context, AppConfigProvider config) {
     final isDark = config.isDarkMode;
-    showDialog(
+    final primaryTextColor = isDark ? Colors.white : const Color(0xFF1B212F);
+    final secondaryTextColor =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final cardBg = isDark ? const Color(0xFF222938) : const Color(0xFFF8FAFC);
+    final borderColor =
+        isDark ? const Color(0xFF2E384D) : const Color(0xFFE2E8F0);
+
+    final faqs = [
+      {
+        'qEn': 'How do I upload my floor plan or blueprint?',
+        'qTa': 'எனது வரைபடத்தை எவ்வாறு பதிவேற்றுவது?',
+        'aEn':
+            'Go to the Home Map tab, tap "Choose Floor Plan", and select your 2D sketch, blueprint, or architectural layout from your gallery or take a photo with your camera.',
+        'aTa':
+            'முகப்பு வரைபடம் திரைக்குச் சென்று, "வரைபடம் தேர்வு செய்க" என்பதைத் தட்டி, உங்கள் கேலரி அல்லது கேமரா வழியாக 2D வரைபடத்தைத் தேர்வு செய்யவும்.',
+        'icon': Icons.upload_file_rounded,
+      },
+      {
+        'qEn': 'What file formats and image sizes are supported?',
+        'qTa': 'எந்தெந்த கோப்பு வடிவங்கள் அனுமதிக்கப்படும்?',
+        'aEn':
+            'We support JPG, JPEG, PNG images and PDF blueprints up to 15MB. For best results, ensure the walls, dimensions, and room labels are clearly visible with good lighting.',
+        'aTa':
+            'JPG, JPEG, PNG மற்றும் PDF கோப்புகள் (அதிகபட்சம் 15MB வரை) ஏற்றுக்கொள்ளப்படும். சிறந்த முடிவுகளுக்கு சுவர்கள் மற்றும் அறைகளின் பெயர்கள் தெளிவாக தெரியுமாறு பதிவேற்றவும்.',
+        'icon': Icons.image_outlined,
+      },
+      {
+        'qEn': 'How is the Vastu compliance score evaluated?',
+        'qTa': 'வாஸ்து மதிப்பெண் எவ்வாறு கணக்கிடப்படுகிறது?',
+        'aEn':
+            'Our engine maps your layout to the 16 traditional Vastu zones based on your main entrance facing direction (East, North, West, South). It verifies room placement (Kitchen in Agni, Master Bed in Nairuthi, Pooja in Eesanya) and highlights remedies for any violations.',
+        'aTa':
+            'உங்கள் பிரதான வாசல் திசையை அடிப்படையாகக் கொண்டு, பாரம்பரிய 16-மண்டல வாஸ்து சாஸ்திரத்தின்படி (சமையலறை அக்னி மூலை, பூஜை அறை ஈசான்யம், படுக்கையறை நிருதி மூலை) துல்லியமாக ஆராய்ந்து மதிப்பெண் மற்றும் பரிகாரங்கள் வழங்கப்படுகிறது.',
+        'icon': Icons.self_improvement_rounded,
+      },
+      {
+        'qEn': 'Where can I find and download my full PDF report?',
+        'qTa': 'முழு அறிக்கையை எங்கு பதிவிறக்கம் செய்வது?',
+        'aEn':
+            'Once your project is generated, switch to the "Download Report" tab from the drawer or bottom navigation. You can export the comprehensive multi-page PDF report including 3D visualizations, BOQ cost estimates, Vastu audit, and structural schedule.',
+        'aTa':
+            'திட்டம் உருவானதும், மெனுவில் உள்ள "அறிக்கை பதிவிறக்கம்" பகுதிக்குச் சென்று 3D தோற்றம், வாஸ்து அறிக்கை, செலவு மதிப்பீடு மற்றும் கட்டமைப்பு விவரங்கள் அடங்கிய முழு PDF அறிக்கையை பதிவிறக்கலாம்.',
+        'icon': Icons.picture_as_pdf_rounded,
+      },
+      {
+        'qEn': 'What should I do if payment was deducted but report is locked?',
+        'qTa':
+            'கட்டணம் பிடித்தம் செய்யப்பட்டு அறிக்கை திறக்கப்படாவிட்டால் என்ன செய்வது?',
+        'aEn':
+            'All payments via UPI and cards are processed securely through Razorpay. If your amount was deducted but the report didn\'t unlock instantly, please email support@kanavuillam.in with your registered email and payment transaction ID. Our team will verify and resolve it within 24 hours.',
+        'aTa':
+            'அனைத்து கட்டணங்களும் ரேஸர்பே (Razorpay) வழியாக பாதுகாப்பாக செயல்படுத்தப்படுகின்றன. பணம் பிடித்தம் செய்யப்பட்டு அறிக்கை உடனடியாக திறக்கப்படாவிட்டால், உங்கள் மின்னஞ்சல் மற்றும் Transaction ID உடன் support@kanavuillam.in முகவரிக்கு அனுப்பவும், 24 மணி நேரத்திற்குள் சரிசெய்யப்படும்.',
+        'icon': Icons.receipt_long_rounded,
+      },
+    ];
+
+    final Set<int> expandedIndices = {};
+
+    showModalBottomSheet(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor:
-            isDark ? const Color(0xFF1B212F) : const Color(0xFFFCFDFF),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(
-          config.tr('Help & Support', 'உதவி மற்றும் ஆதரவு'),
-          style: GoogleFonts.syne(
-            fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white : const Color(0xFF1B212F),
-          ),
-        ),
-        content: Text(
-          config.tr(
-            'Need assistance with your architectural plan or reports? Reach out to our technical team at support@kanavuillam.in or call +91 75508 80429 (Mon–Sat, 10:00–18:00 IST).',
-            'உங்கள் வரைபடம் அல்லது அறிக்கைகளில் உதவி தேவையா? support@kanavuillam.in என்ற மின்னஞ்சல் அல்லது +91 75508 80429 என்ற எண்ணில் எங்களைத் தொடர்பு கொள்ளவும் (திங்கள்-சனி, 10:00–18:00 IST).',
-          ),
-          style: GoogleFonts.inter(
-            fontSize: 13,
-            height: 1.5,
-            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              config.tr('OK', 'சரி'),
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                color: Color(0xFFE58A18),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (dialogCtx, setModalState) {
+          return Container(
+            height: MediaQuery.of(context).size.height * 0.85,
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1B212F) : Colors.white,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border.all(
+                color:
+                    isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
               ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x331B212F),
+                  blurRadius: 32,
+                  offset: Offset(0, -8),
+                ),
+              ],
             ),
-          ),
-        ],
+            child: Column(
+              children: [
+                // Drag handle
+                const SizedBox(height: 12),
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF334155)
+                          : const Color(0xFFCBD5E1),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // Top Header Row
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              config.tr('Help & Support', 'உதவி & ஆதரவு'),
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: primaryTextColor,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              config.tr(
+                                'FAQs & Direct Assistance',
+                                'அடிக்கடி கேட்கப்படும் கேள்விகள் & உதவி',
+                              ),
+                              style: GoogleFonts.inter(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                color: secondaryTextColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: secondaryTextColor,
+                          size: 22,
+                        ),
+                        splashRadius: 20,
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+                Divider(
+                  height: 1,
+                  color: isDark
+                      ? const Color(0xFF334155)
+                      : const Color(0xFFE2E8F0),
+                ),
+
+                // Scrollable Body
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 1. Direct Contact Support Card
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: cardBg,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: borderColor),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.mail_outline_rounded,
+                                    size: 20,
+                                    color: Color(0xFFE58A18),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    config.tr('Technical & Plan Support',
+                                        'தொழில்நுட்ப மற்றும் திட்ட ஆதரவு'),
+                                    style: GoogleFonts.inter(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: primaryTextColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                config.tr(
+                                  'Need assistance with your plan, payment, or report? Contact our team directly:',
+                                  'உங்கள் வரைபடம் அல்லது அறிக்கைகளில் உதவி தேவையா? எங்களை நேரடியாக தொடர்பு கொள்ளவும்:',
+                                ),
+                                style: GoogleFonts.inter(
+                                  fontSize: 12,
+                                  height: 1.45,
+                                  color: secondaryTextColor,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              // Email Pill Container
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? const Color(0xFF1E293B)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? const Color(0xFF334155)
+                                        : const Color(0xFFCBD5E1),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: SelectableText(
+                                        'support@kanavuillam.in',
+                                        style: GoogleFonts.jetBrainsMono(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: const Color(0xFFE58A18),
+                                        ),
+                                      ),
+                                    ),
+                                    InkWell(
+                                      onTap: () {
+                                        Clipboard.setData(const ClipboardData(
+                                            text: 'support@kanavuillam.in'));
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              config.tr(
+                                                'Support email copied to clipboard!',
+                                                'உதவி மின்னஞ்சல் முகவரி நகலெடுக்கப்பட்டது!',
+                                              ),
+                                            ),
+                                            behavior: SnackBarBehavior.floating,
+                                            duration:
+                                                const Duration(seconds: 2),
+                                          ),
+                                        );
+                                      },
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFE58A18)
+                                              .withValues(alpha: 0.12),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.copy_rounded,
+                                              size: 14,
+                                              color: Color(0xFFE58A18),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              config.tr('Copy', 'நகல்'),
+                                              style: GoogleFonts.inter(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: const Color(0xFFE58A18),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              // Hours & SLA Row
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.access_time_rounded,
+                                    size: 14,
+                                    color: secondaryTextColor,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      config.tr(
+                                        'Mon – Sat: 9:00 AM – 7:00 PM IST',
+                                        'திங்கள் – சனி: காலை 9:00 – மாலை 7:00',
+                                      ),
+                                      style: GoogleFonts.inter(
+                                        fontSize: 11.5,
+                                        color: secondaryTextColor,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFE58A18)
+                                          .withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      config.tr('24h SLA', '24 மணி நேரம்'),
+                                      style: GoogleFonts.inter(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: const Color(0xFFE58A18),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        // 2. FAQ Section Header
+                        Text(
+                          config.tr('Frequently Asked Questions',
+                              'அடிக்கடி கேட்கப்படும் கேள்விகள்'),
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+
+                        // FAQ Accordion List (flattened with 1px dividers)
+                        Container(
+                          decoration: BoxDecoration(
+                            color: cardBg,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: borderColor),
+                          ),
+                          child: Column(
+                            children: List.generate(faqs.length, (index) {
+                              final item = faqs[index];
+                              final isExpanded =
+                                  expandedIndices.contains(index);
+                              final question = config.tr(
+                                  item['qEn'] as String, item['qTa'] as String);
+                              final answer = config.tr(
+                                  item['aEn'] as String, item['aTa'] as String);
+                              final icon = item['icon'] as IconData;
+                              final isLast = index == faqs.length - 1;
+
+                              return Column(
+                                children: [
+                                  Material(
+                                    color: Colors.transparent,
+                                    child: InkWell(
+                                      onTap: () {
+                                        setModalState(() {
+                                          if (isExpanded) {
+                                            expandedIndices.remove(index);
+                                          } else {
+                                            expandedIndices.add(index);
+                                          }
+                                        });
+                                      },
+                                      borderRadius: BorderRadius.vertical(
+                                        top: index == 0
+                                            ? const Radius.circular(18)
+                                            : Radius.zero,
+                                        bottom: isLast
+                                            ? const Radius.circular(18)
+                                            : Radius.zero,
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 16, vertical: 15),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Icon(
+                                                  icon,
+                                                  size: 18,
+                                                  color: isExpanded
+                                                      ? const Color(0xFFE58A18)
+                                                      : secondaryTextColor,
+                                                ),
+                                                const SizedBox(width: 12),
+                                                Expanded(
+                                                  child: Text(
+                                                    question,
+                                                    style: GoogleFonts.inter(
+                                                      fontSize: 13.5,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: isExpanded
+                                                          ? const Color(
+                                                              0xFFE58A18)
+                                                          : primaryTextColor,
+                                                      height: 1.35,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                AnimatedRotation(
+                                                  turns:
+                                                      isExpanded ? 0.5 : 0.0,
+                                                  duration: const Duration(
+                                                      milliseconds: 200),
+                                                  child: Icon(
+                                                    Icons
+                                                        .keyboard_arrow_down_rounded,
+                                                    size: 20,
+                                                    color: isExpanded
+                                                        ? const Color(
+                                                            0xFFE58A18)
+                                                        : secondaryTextColor,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            if (isExpanded) ...[
+                                              const SizedBox(height: 10),
+                                              Text(
+                                                answer,
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w400,
+                                                  color: secondaryTextColor,
+                                                  height: 1.55,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  if (!isLast)
+                                    Divider(
+                                      height: 1,
+                                      indent: 16,
+                                      endIndent: 16,
+                                      color: borderColor,
+                                    ),
+                                ],
+                              );
+                            }),
+                          ),
+                        ),
+
+                        const SizedBox(height: 18),
+
+                        // 3. Quick Legal / Transparency Links
+                        Center(
+                          child: Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 16,
+                            children: [
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.pop(dialogCtx);
+                                  _showTermsDialog(context, config);
+                                },
+                                child: Text(
+                                  config.tr(
+                                      'Terms & Conditions', 'விதிமுறைகள்'),
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFFE58A18),
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '•',
+                                style: TextStyle(
+                                    color: secondaryTextColor, height: 2.2),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.pop(dialogCtx);
+                                  _showPrivacyDialog(context, config);
+                                },
+                                child: Text(
+                                  config.tr(
+                                      'Privacy Policy', 'தனியுரிமைக் கொள்கை'),
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFFE58A18),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -484,7 +973,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           color: isDark ? const Color(0xFF1B212F) : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           border: Border.all(
-            color: isDark ? const Color(0xFF2C323D) : const Color(0xFFE2E8F0),
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
           ),
         ),
         padding: const EdgeInsets.fromLTRB(24, 20, 16, 20),
@@ -500,7 +989,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       'Terms & Conditions',
                       'விதிமுறைகள் மற்றும் நிபந்தனைகள்',
                     ),
-                    style: GoogleFonts.syne(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : const Color(0xFF1B212F),
@@ -510,14 +999,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 IconButton(
                   icon: Icon(
                     Icons.close,
-                    color: isDark ? const Color(0xFF9EACB9) : const Color(0xFF64748B),
+                    color: isDark
+                        ? const Color(0xFF9EACB9)
+                        : const Color(0xFF64748B),
                   ),
                   onPressed: () => Navigator.pop(ctx),
                 ),
               ],
             ),
             Divider(
-              color: isDark ? const Color(0xFF2C323D) : const Color(0xFFE2E8F0),
+              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
               height: 24,
             ),
             Expanded(
@@ -555,7 +1046,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           color: isDark ? const Color(0xFF1B212F) : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           border: Border.all(
-            color: isDark ? const Color(0xFF2C323D) : const Color(0xFFE2E8F0),
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
           ),
         ),
         padding: const EdgeInsets.fromLTRB(24, 20, 16, 20),
@@ -571,7 +1062,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       'Privacy Policy',
                       'தனியுரிமைக் கொள்கை',
                     ),
-                    style: GoogleFonts.syne(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : const Color(0xFF1B212F),
@@ -581,14 +1072,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 IconButton(
                   icon: Icon(
                     Icons.close,
-                    color: isDark ? const Color(0xFF9EACB9) : const Color(0xFF64748B),
+                    color: isDark
+                        ? const Color(0xFF9EACB9)
+                        : const Color(0xFF64748B),
                   ),
                   onPressed: () => Navigator.pop(ctx),
                 ),
               ],
             ),
             Divider(
-              color: isDark ? const Color(0xFF2C323D) : const Color(0xFFE2E8F0),
+              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
               height: 24,
             ),
             Expanded(
@@ -616,55 +1109,279 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // ─── ABOUT DIALOG ────────────────────────────────────────────────────────
   void _showAboutDialog(BuildContext context, AppConfigProvider config) {
     final isDark = config.isDarkMode;
+    final cardBg = isDark ? const Color(0xFF1B212F) : Colors.white;
+    final borderColor =
+        isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final textHeading = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textSub = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final rowBg = isDark ? const Color(0xFF151A24) : const Color(0xFFF8FAFC);
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor:
-            isDark ? const Color(0xFF1B212F) : const Color(0xFFFCFDFF),
+        backgroundColor: cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(
-          config.tr('About Kanavu Illam', 'கனவு இல்லம் பற்றி'),
-          style: GoogleFonts.syne(
-            fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white : const Color(0xFF1B212F),
+        contentPadding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+        content: SizedBox(
+          width: math.min(MediaQuery.of(context).size.width * 0.88, 380),
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Logo + App Name Header
+                Center(
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 58,
+                        height: 58,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF242D3D)
+                              : const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: borderColor),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset(
+                            'assets/images/logo.png',
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(
+                              Icons.home_work_rounded,
+                              size: 30,
+                              color: Color(0xFFE58A18),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Kanavu Illam',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 20,
+                          color: textHeading,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        config.tr(
+                          'Smart Home Design & 3D Blueprints',
+                          'ஸ்மார்ட் வீட்டு வடிவமைப்பு & 3D வரைபடங்கள்',
+                        ),
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: textSub,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+                Divider(color: borderColor, height: 1),
+                const SizedBox(height: 14),
+
+                // Item 1: Version
+                _buildAboutItem(
+                  isDark: isDark,
+                  rowBg: rowBg,
+                  borderColor: borderColor,
+                  icon: Icons.verified_outlined,
+                  iconColor: const Color(0xFFE58A18),
+                  title: config.tr('Version', 'பதிப்பு'),
+                  valueWidget: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFFE58A18).withValues(alpha: 0.14)
+                          : const Color(0xFFFFF7ED),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: isDark
+                            ? const Color(0xFFE58A18).withValues(alpha: 0.35)
+                            : const Color(0xFFFED7AA),
+                      ),
+                    ),
+                    child: Text(
+                      '1.0.0 (Build 4)',
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFFE58A18),
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                // Item 2: What it does
+                _buildAboutItem(
+                  isDark: isDark,
+                  rowBg: rowBg,
+                  borderColor: borderColor,
+                  icon: Icons.auto_awesome_rounded,
+                  iconColor: const Color(0xFFE58A18),
+                  title: config.tr('What it does', 'செயல்பாடு'),
+                  valueWidget: Text(
+                    config.tr(
+                      'Transforms 2D architectural blueprints into 3D models, verifies traditional Tamil Vastu compliance, and delivers real-time construction cost estimations.',
+                      '2D கட்டிட வரைபடங்களை 3D மாதிரிகளாக மாற்றுகிறது, பாரம்பரிய தமிழ் வாஸ்து இணக்கத்தை சரிபார்க்கிறது மற்றும் நிகழ்நேர கட்டுமான செலவு மதிப்பீட்டை வழங்குகிறது.',
+                    ),
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      height: 1.45,
+                      color: isDark
+                          ? const Color(0xFFCBD5E1)
+                          : const Color(0xFF334155),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                // Item 3: Operated by
+                _buildAboutItem(
+                  isDark: isDark,
+                  rowBg: rowBg,
+                  borderColor: borderColor,
+                  icon: Icons.business_rounded,
+                  iconColor: const Color(0xFFE58A18),
+                  title: config.tr('Operated by', 'நிர்வாகம்'),
+                  valueWidget: Text(
+                    'Crescent Moon Consulting Services',
+                    style: GoogleFonts.inter(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                // Item 4: Website
+                _buildAboutItem(
+                  isDark: isDark,
+                  rowBg: rowBg,
+                  borderColor: borderColor,
+                  icon: Icons.language_rounded,
+                  iconColor: const Color(0xFFE58A18),
+                  title: config.tr('Website', 'வலைத்தளம்'),
+                  valueWidget: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'https://kanavuillam.in',
+                          style: GoogleFonts.inter(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFFE58A18),
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () {
+                          Clipboard.setData(const ClipboardData(
+                              text: 'https://kanavuillam.in'));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                config.tr(
+                                  'Website URL copied to clipboard!',
+                                  'வலைத்தள முகவரி நகலெடுக்கப்பட்டது!',
+                                ),
+                              ),
+                              behavior: SnackBarBehavior.floating,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(6),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: Icon(
+                            Icons.copy_rounded,
+                            size: 16,
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Kanavu Illam v1.0.0',
-              style: GoogleFonts.inter(
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-                color: isDark ? Colors.white : const Color(0xFF1B212F),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              config.tr(
-                'Digital architectural visualization, traditional Tamil Vastu compliance, cost estimation, and structural safety checks for dream homes in Tamil Nadu.',
-                'தமிழ்நாட்டின் கனவு இல்லங்களுக்கான டிஜிட்டல் கட்டிடக்கலை மாதிரி, வாஸ்து பகுப்பாய்வு, மதிப்பீட்டு செலவு மற்றும் பாதுகாப்பு சரிபார்ப்பு தளம்.',
-              ),
-              style: GoogleFonts.inter(
-                fontSize: 12.5,
-                height: 1.4,
-                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-              ),
-            ),
-          ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            ),
             child: Text(
               config.tr('Close', 'மூடு'),
-              style: const TextStyle(
+              style: GoogleFonts.inter(
                 fontWeight: FontWeight.w700,
-                color: Color(0xFFE58A18),
+                fontSize: 14,
+                color: const Color(0xFFE58A18),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAboutItem({
+    required bool isDark,
+    required Color rowBg,
+    required Color borderColor,
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required Widget valueWidget,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: rowBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 15, color: iconColor),
+              const SizedBox(width: 6),
+              Text(
+                title,
+                style: GoogleFonts.inter(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: isDark
+                      ? const Color(0xFF94A3B8)
+                      : const Color(0xFF64748B),
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.only(left: 21),
+            child: valueWidget,
           ),
         ],
       ),
@@ -682,7 +1399,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(
           config.tr('Log out?', 'வெளியேறவா?'),
-          style: GoogleFonts.syne(
+          style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.w700,
             color: isDark ? Colors.white : const Color(0xFF1B212F),
           ),
@@ -694,7 +1411,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           style: GoogleFonts.inter(
             fontSize: 13,
-            color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF64748B),
+            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
           ),
         ),
         actions: [
@@ -703,9 +1420,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Text(
               config.tr('Cancel', 'ரத்து செய்'),
               style: GoogleFonts.inter(
-                color: isDark
-                    ? const Color(0xFFA1A1AA)
-                    : const Color(0xFF64748B),
+                color:
+                    isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -785,7 +1501,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: Text(
                       config.tr('Delete Account?', 'கணக்கை நீக்க வேண்டுமா?'),
-                      style: GoogleFonts.syne(
+                      style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.w700,
                         fontSize: 18,
                         color: config.isDarkMode
@@ -809,7 +1525,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       fontSize: 13,
                       height: 1.5,
                       color: config.isDarkMode
-                          ? const Color(0xFFA1A1AA)
+                          ? const Color(0xFF94A3B8)
                           : const Color(0xFF64748B),
                     ),
                   ),
@@ -867,13 +1583,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed:
-                      isDeleting ? null : () => Navigator.pop(dialogCtx),
+                  onPressed: isDeleting ? null : () => Navigator.pop(dialogCtx),
                   child: Text(
                     config.tr('Cancel', 'ரத்து செய்'),
                     style: GoogleFonts.inter(
                       color: config.isDarkMode
-                          ? const Color(0xFFA1A1AA)
+                          ? const Color(0xFF94A3B8)
                           : const Color(0xFF64748B),
                       fontWeight: FontWeight.w600,
                     ),
@@ -931,8 +1646,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content:
-                                      Text('Failed to delete account: $e'),
+                                  content: Text('Failed to delete account: $e'),
                                   backgroundColor: AppColors.snackbarError,
                                   behavior: SnackBarBehavior.floating,
                                 ),
@@ -946,8 +1660,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Color(0xFF1E252D)),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFF1E252D)),
                           ),
                         )
                       : Text(
@@ -967,7 +1681,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   // ─── ARCHITECTURAL HEADER CARD (#364050 -> #1B212F) ───────────────────────
-  Widget _buildArchitecturalHeader(BuildContext context, AppConfigProvider config) {
+  Widget _buildArchitecturalHeader(
+      BuildContext context, AppConfigProvider config) {
     return Container(
       width: double.infinity,
       height: 200,
@@ -1130,8 +1845,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     TextSpan(text: ' துவங்குகிறது'),
                                   ]
                                 : const [
-                                    TextSpan(
-                                        text: 'Every home begins with a '),
+                                    TextSpan(text: 'Every home begins with a '),
                                     TextSpan(
                                       text: 'dream',
                                       style: TextStyle(

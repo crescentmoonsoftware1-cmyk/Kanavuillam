@@ -11,7 +11,7 @@ By using Kanavu Illam (the “Service”) you accept these Terms and our Privacy
 Kanavu Illam is an automated planning aid offering floor plan reading, 3D visualization, Vastu scoring and preliminary cost and structural estimates for Ground Floor plans only. It is not professional engineering, architectural or legal advice. Reports do not replace licensed civil engineers, soil tests or municipal approvals. Computer vision may misread plans or dimensions, and Vastu scores are for cultural reference only. Always verify with a licensed professional before building. Use of any report is at your own risk.
 
 3. Pricing and No-Refund Policy
-• Fee: ₹1 per project upload (Ground Floor plan), inclusive of taxes, displayed before payment. We may change prices for future purchases.
+• Fee: ₹500 per project upload (Ground Floor plan), inclusive of taxes, displayed before payment. We may change prices for future purchases.
 • No cash refunds: the fee covers immediate server processing and PDF compilation. All payments are non-refundable once analysis begins.
 • Technical failure: if a verified technical error on our side prevents report delivery, email support@kanavuillam.in within 7 days with your Order ID for one free re-processing of the same plan.
 • Duplicate or incorrect charges: contact us with your Order ID; any amount found to be wrongly charged will be reversed to your original payment method.
@@ -38,7 +38,7 @@ We may update these Terms by posting them with a new date. Continued use means a
 These Terms are governed by the laws of India. Please write to support@kanavuillam.in first so we can try to resolve the matter within 30 days. Otherwise, the courts at Erode jurisdiction, Tamil Nadu, India have exclusive jurisdiction, without affecting any right you have to approach a consumer commission. If any clause is unenforceable, the rest remains in force.
 
 11. Contact
-Crescent Moon Consulting Services. Support: support@kanavuillam.in. Legal and grievances: grievance@kanavuillam.in. Phone: +91 75508 80429 (Mon–Sat, 10:00–18:00 IST).
+Crescent Moon Consulting Services. Support: support@kanavuillam.in. Legal and grievances: grievance@kanavuillam.in.
 ''';
 
   static const String privacyPolicy = '''
@@ -81,6 +81,6 @@ Under the DPDP Act you may request a summary of your data, correction, erasure, 
 We use TLS encryption, session verification, access controls and rate limiting. No system is completely secure, and you are responsible for protecting your login and device. We will notify of confirmed breaches as the law requires. The Service is for users aged 18 and above, and minor accounts are deleted once identified. We may update this Policy by posting it with a new date; continued use means acceptance.
 
 9. Grievance Officer and Contact
-Grievance Officer, Crescent Moon Consulting Services, address as above. Email: grievance@kanavuillam.in (copy: support@kanavuillam.in). Phone: +91 75508 80429 (Mon–Sat, 10:00–18:00 IST).
+Grievance Officer, Crescent Moon Consulting Services, address as above. Email: grievance@kanavuillam.in (copy: support@kanavuillam.in).
 ''';
 }

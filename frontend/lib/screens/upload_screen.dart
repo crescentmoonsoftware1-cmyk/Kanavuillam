@@ -1,13 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../core/providers/app_config_provider.dart';
-import '../core/theme/app_colors.dart';
-import '../core/theme/app_decor.dart';
 import '../widgets/floor_plan_upload_illustration.dart';
 import 'direction_screen.dart';
 
@@ -42,7 +40,6 @@ class _UploadScreenState extends State<UploadScreen> {
   XFile? _firstFloorFile;
   XFile? _secondFloorFile;
   final int _selectedFloors = 0;
-  int _activeCarouselIndex = 0;
   int _currentVirtualPage = 1000;
   final PageController _carouselPageController =
       PageController(initialPage: 1000);
@@ -53,6 +50,7 @@ class _UploadScreenState extends State<UploadScreen> {
     {
       'step': 1,
       'stepTag': 'Step 01',
+      'stepTagTa': 'படி 01',
       'pillText': '2D Blueprint Input',
       'pillTextTa': 'வரைபடம் பதிவு',
       'title': 'Upload 2D Plan',
@@ -62,15 +60,21 @@ class _UploadScreenState extends State<UploadScreen> {
       'image': 'assets/images/upload.png',
       'badge1': 'JPG & PDF',
       'badge1Sub': 'FORMAT',
-      'badge2': 'MAX 25MB',
+      'badge1SubTa': 'வடிவம்',
+      'badge2': 'MAX 15MB',
+      'badge2Ta': 'அதிகபட்சம் 15MB',
       'badge2Sub': 'LIMIT',
+      'badge2SubTa': 'வரம்பு',
       'footerLeft': 'Plan Submission',
+      'footerLeftTa': 'வரைபட பதிவு',
       'footerRight': 'Step 1 of 5',
+      'footerRightTa': 'படி 1 / 5',
       'icon': Icons.cloud_upload_outlined,
     },
     {
       'step': 2,
       'stepTag': 'Step 02',
+      'stepTagTa': 'படி 02',
       'pillText': 'Instant Access',
       'pillTextTa': 'உடனடி அனுமதி',
       'title': 'Secure Payment',
@@ -80,33 +84,46 @@ class _UploadScreenState extends State<UploadScreen> {
       'image': 'assets/images/payment.png',
       'badge1': 'UPI & Card',
       'badge1Sub': 'GATEWAY',
+      'badge1SubTa': 'செலுத்துதல்',
       'badge2': 'Instant',
+      'badge2Ta': 'உடனடி',
       'badge2Sub': 'UNLOCK',
+      'badge2SubTa': 'அனுமதி',
       'footerLeft': '100% Secure & Encrypted',
+      'footerLeftTa': '100% பாதுகாப்பானது',
       'footerRight': 'Step 2 of 5',
+      'footerRightTa': 'படி 2 / 5',
       'icon': Icons.lock_outline_rounded,
     },
     {
       'step': 3,
       'stepTag': 'Step 03',
-      'pillText': 'AI Vision Engine',
-      'pillTextTa': 'AI பகுப்பாய்வு',
-      'title': 'AI Plan Analysis',
-      'titleTa': 'AI திட்ட ஆய்வு',
+      'stepTagTa': 'படி 03',
+      'pillText': 'Smart Vision Engine',
+      'pillTextTa': 'துல்லிய பகுப்பாய்வு',
+      'title': 'Smart Plan Analysis',
+      'titleTa': 'துல்லிய திட்ட ஆய்வு',
       'subtitle': 'Instant neural scan for rooms, walls & 16-zone Vastu',
       'subtitleTa': 'அறைகள், சுவர்கள் மற்றும் வாஸ்துவின் துல்லிய பகுப்பாய்வு',
       'image': 'assets/images/analysis.png',
       'badge1': '16-Zone',
+      'badge1Ta': '16-மண்டலம்',
       'badge1Sub': 'VASTU',
-      'badge2': 'AI Engine',
+      'badge1SubTa': 'வாஸ்து',
+      'badge2': 'Smart Engine',
+      'badge2Ta': 'ஸ்மார்ட் கருவி',
       'badge2Sub': 'SCANNING',
+      'badge2SubTa': 'ஆய்வு',
       'footerLeft': 'Neural Spatial Extraction',
+      'footerLeftTa': 'மேம்பட்ட துல்லிய ஆய்வு',
       'footerRight': 'Step 3 of 5',
+      'footerRightTa': 'படி 3 / 5',
       'icon': Icons.document_scanner_outlined,
     },
     {
       'step': 4,
       'stepTag': 'Step 04',
+      'stepTagTa': 'படி 04',
       'pillText': 'Full Audit Dossier',
       'pillTextTa': 'முழு அறிக்கைகள்',
       'title': 'Comprehensive Reports',
@@ -116,15 +133,21 @@ class _UploadScreenState extends State<UploadScreen> {
       'image': 'assets/images/report.png',
       'badge1': 'BOQ & Cost',
       'badge1Sub': 'ESTIMATE',
+      'badge1SubTa': 'மதிப்பீடு',
       'badge2': 'Structure',
+      'badge2Ta': 'கட்டமைப்பு',
       'badge2Sub': 'AUDIT',
+      'badge2SubTa': 'தணிக்கை',
       'footerLeft': 'Full Construction Audit',
+      'footerLeftTa': 'முழு கட்டுமான தணிக்கை',
       'footerRight': 'Step 4 of 5',
+      'footerRightTa': 'படி 4 / 5',
       'icon': Icons.analytics_outlined,
     },
     {
       'step': 5,
       'stepTag': 'Step 05',
+      'stepTagTa': 'படி 05',
       'pillText': 'Final Deliverables',
       'pillTextTa': 'இறுதி தயாரிப்புகள்',
       'title': 'Download Deliverables',
@@ -135,10 +158,15 @@ class _UploadScreenState extends State<UploadScreen> {
       'fallbackImage': 'assets/images/stitch_hero_villa.png',
       'badge1': '4K & DWG',
       'badge1Sub': 'DELIVERABLE',
+      'badge1SubTa': 'கோப்புகள்',
       'badge2': 'Bundle',
+      'badge2Ta': 'தொகுப்பு',
       'badge2Sub': 'PACKAGE',
+      'badge2SubTa': 'தொகுப்பு',
       'footerLeft': 'Ready for construction print',
+      'footerLeftTa': 'அச்சுக்கு தயாரானது',
       'footerRight': 'Step 5 of 5',
+      'footerRightTa': 'படி 5 / 5',
       'icon': Icons.file_download_outlined,
     },
   ];
@@ -193,126 +221,34 @@ class _UploadScreenState extends State<UploadScreen> {
     }
   }
 
-  void _showPickSourceModal(AppConfigProvider config) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: config.cardColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: config.borderColor,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                config.tr(
-                    'Choose 2D Plan Source', 'வரைபடத்தைத் தேர்ந்தெடுக்கவும்'),
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: config.primaryTextColor,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildSourceOption(
-                      icon: Icons.photo_library_outlined,
-                      title: config.tr('Gallery', 'கேலரி'),
-                      subtitle: config.tr('Photos & Scans', 'புகைப்படங்கள்'),
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _pickBlueprint(ImageSource.gallery);
-                      },
-                      config: config,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: _buildSourceOption(
-                      icon: Icons.camera_alt_outlined,
-                      title: config.tr('Camera', 'கேமரா'),
-                      subtitle: config.tr('Take photo of plan', 'நேரடி படம்'),
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _pickBlueprint(ImageSource.camera);
-                      },
-                      config: config,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSourceOption({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-    required AppConfigProvider config,
-  }) {
-    final isDark = config.isDarkMode;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 14),
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF222938) : AppColors.innerPanel,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: config.borderColor),
-        ),
-        child: Column(
-          children: [
-            AppDecor.darkIconTile(icon: icon, size: 48, iconSize: 22),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: config.primaryTextColor,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                color: config.secondaryTextColor,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _navigateToDirectionScreen() {
-    if (_groundFile == null) return;
+    if (_groundFile == null || _groundFileBytes == null) {
+      AppConfigProvider config;
+      try {
+        config = context.read<AppConfigProvider>();
+      } catch (_) {
+        config = AppConfigProvider();
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(config.tr(
+            'Please select a valid 2D floor plan first.',
+            'முதலில் சரியான 2D வரைபடத்தைத் தேர்வுசெய்யவும்.',
+          )),
+          backgroundColor: const Color(0xFFC2410C),
+          duration: const Duration(seconds: 4),
+        ),
+      );
+      return;
+    }
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => DirectionScreen(
+      PageRouteBuilder(
+        opaque: false,
+        barrierColor: Colors.transparent,
+        transitionDuration: const Duration(milliseconds: 220),
+        reverseTransitionDuration: const Duration(milliseconds: 180),
+        pageBuilder: (_, __, ___) => DirectionScreen(
           groundFile: _groundFile!,
           groundFileBytes: _groundFileBytes,
           firstFloorFile: _firstFloorFile,
@@ -352,7 +288,8 @@ class _UploadScreenState extends State<UploadScreen> {
     final sheetBg = isDark ? const Color(0xFF131826) : const Color(0xFFF8FAFC);
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF14171F) : const Color(0xFF1B212F),
+      backgroundColor:
+          isDark ? const Color(0xFF14171F) : const Color(0xFF1B212F),
       body: Container(
         decoration: BoxDecoration(
           gradient: headerGradient,
@@ -368,8 +305,8 @@ class _UploadScreenState extends State<UploadScreen> {
               child: SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 22.0, vertical: 8.0),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 22.0, vertical: 8.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -394,8 +331,8 @@ class _UploadScreenState extends State<UploadScreen> {
                           color: const Color(0xFFCBD5E1),
                           height: 1.3,
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        maxLines: 3,
+                        softWrap: true,
                       ),
                     ],
                   ),
@@ -422,21 +359,35 @@ class _UploadScreenState extends State<UploadScreen> {
                 child: ClipRRect(
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(36)),
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 95),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // ─── CARD 1: Deliverables Carousel Card ───────────────
-                        _buildDeliverablesCard(config),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 95),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight:
+                                math.max(0.0, constraints.maxHeight - 113),
+                          ),
+                          child: IntrinsicHeight(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                // ─── CARD 1: Deliverables Carousel Card ────────
+                                _buildDeliverablesCard(config),
 
-                        const SizedBox(height: 14),
+                                const SizedBox(height: 14),
 
-                        // ─── CARD 2: Hero Upload Card with Isometric Animation ─
-                        _buildUploadCard(config),
-                      ],
-                    ),
+                                // ─── CARD 2: Hero Upload Card ──────────────────
+                                Expanded(
+                                  child: _buildUploadCard(config),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -529,7 +480,6 @@ class _UploadScreenState extends State<UploadScreen> {
                 onPageChanged: (idx) {
                   setState(() {
                     _currentVirtualPage = idx;
-                    _activeCarouselIndex = idx % _workflowSteps.length;
                   });
                   _startCarouselTimer();
                 },
@@ -611,8 +561,8 @@ class _UploadScreenState extends State<UploadScreen> {
                                           color: const Color(0xFFCBD5E1),
                                           height: 1.25,
                                         ),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 3,
+                                        softWrap: true,
                                       ),
                                     ],
                                   ),
@@ -627,7 +577,10 @@ class _UploadScreenState extends State<UploadScreen> {
                                           CrossAxisAlignment.end,
                                       children: [
                                         Text(
-                                          item['badge1'] as String,
+                                          isTamil
+                                              ? (item['badge1Ta'] as String? ??
+                                                  item['badge1'] as String)
+                                              : item['badge1'] as String,
                                           style: GoogleFonts.jetBrainsMono(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,
@@ -635,7 +588,11 @@ class _UploadScreenState extends State<UploadScreen> {
                                           ),
                                         ),
                                         Text(
-                                          item['badge1Sub'] as String,
+                                          isTamil
+                                              ? (item['badge1SubTa']
+                                                      as String? ??
+                                                  item['badge1Sub'] as String)
+                                              : item['badge1Sub'] as String,
                                           style: GoogleFonts.plusJakartaSans(
                                             fontSize: 8,
                                             fontWeight: FontWeight.w600,
@@ -658,7 +615,10 @@ class _UploadScreenState extends State<UploadScreen> {
                                           CrossAxisAlignment.end,
                                       children: [
                                         Text(
-                                          item['badge2'] as String,
+                                          isTamil
+                                              ? (item['badge2Ta'] as String? ??
+                                                  item['badge2'] as String)
+                                              : item['badge2'] as String,
                                           style: GoogleFonts.jetBrainsMono(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,
@@ -666,7 +626,11 @@ class _UploadScreenState extends State<UploadScreen> {
                                           ),
                                         ),
                                         Text(
-                                          item['badge2Sub'] as String,
+                                          isTamil
+                                              ? (item['badge2SubTa']
+                                                      as String? ??
+                                                  item['badge2Sub'] as String)
+                                              : item['badge2Sub'] as String,
                                           style: GoogleFonts.plusJakartaSans(
                                             fontSize: 8,
                                             fontWeight: FontWeight.w600,
@@ -693,14 +657,20 @@ class _UploadScreenState extends State<UploadScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  item['footerLeft'] as String,
+                                  isTamil
+                                      ? (item['footerLeftTa'] as String? ??
+                                          item['footerLeft'] as String)
+                                      : item['footerLeft'] as String,
                                   style: GoogleFonts.jetBrainsMono(
                                     fontSize: 10,
                                     color: const Color(0xFFCBD5E1),
                                   ),
                                 ),
                                 Text(
-                                  item['footerRight'] as String,
+                                  isTamil
+                                      ? (item['footerRightTa'] as String? ??
+                                          item['footerRight'] as String)
+                                      : item['footerRight'] as String,
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 10,
                                     color: const Color(0xFF94A3B8),
@@ -714,44 +684,6 @@ class _UploadScreenState extends State<UploadScreen> {
                     ],
                   );
                 },
-              ),
-            ),
-
-            // Bottom Segment Progress Indicator (5 equal segments)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 3.5,
-              child: Row(
-                children: List.generate(_workflowSteps.length, (index) {
-                  final isActive =
-                      index == (_activeCarouselIndex % _workflowSteps.length);
-                  return Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        final diff = index -
-                            (_activeCarouselIndex % _workflowSteps.length);
-                        _currentVirtualPage += diff;
-                        _carouselPageController.animateToPage(
-                          _currentVirtualPage,
-                          duration: const Duration(milliseconds: 500),
-                          curve: Curves.easeInOutCubic,
-                        );
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                        decoration: BoxDecoration(
-                          color: isActive
-                              ? const Color(0xFFE8890C)
-                              : Colors.white.withValues(alpha: 0.20),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
               ),
             ),
           ],
@@ -809,6 +741,7 @@ class _UploadScreenState extends State<UploadScreen> {
 
   Widget _buildEmptyUploadContent(AppConfigProvider config) {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Top Header: "Upload your plan" & "PNG, JPG, JPEG • Max 5MB"
@@ -826,7 +759,10 @@ class _UploadScreenState extends State<UploadScreen> {
             ),
             const SizedBox(height: 3),
             Text(
-              'PNG, JPG, JPEG • Max 5MB',
+              config.tr(
+                'PNG, JPG, JPEG • Max 15MB',
+                'PNG, JPG, JPEG • அதிகபட்சம் 15MB',
+              ),
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
@@ -844,7 +780,7 @@ class _UploadScreenState extends State<UploadScreen> {
 
         // Compact Animated Illustration Stack (Blueprints + 3D Floating Cloud)
         GestureDetector(
-          onTap: () => _showPickSourceModal(config),
+          onTap: () => _pickBlueprint(ImageSource.gallery),
           behavior: HitTestBehavior.opaque,
           child: FloorPlanUploadIllustration(
             height: 120,
@@ -856,7 +792,7 @@ class _UploadScreenState extends State<UploadScreen> {
 
         // Primary "Choose Floor Plan" Action Button (Exact Reference Design)
         GestureDetector(
-          onTap: () => _showPickSourceModal(config),
+          onTap: () => _pickBlueprint(ImageSource.gallery),
           child: Container(
             height: 48,
             width: double.infinity,
@@ -908,16 +844,54 @@ class _UploadScreenState extends State<UploadScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              config.tr('Floor Plan Selected', 'வரைபடம் தேர்ந்தெடுக்கப்பட்டது'),
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: config.primaryTextColor,
+            Expanded(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    config.tr(
+                        'Floor Plan Selected', 'வரைபடம் தேர்ந்தெடுக்கப்பட்டது'),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: config.primaryTextColor,
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(100),
+                      border: Border.all(
+                          color:
+                              const Color(0xFF10B981).withValues(alpha: 0.4)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.check_circle_rounded,
+                            size: 12, color: Color(0xFF10B981)),
+                        const SizedBox(width: 4),
+                        Text(
+                          config.tr('Verified', 'சரிபார்க்கப்பட்டது'),
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF10B981),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
+            const SizedBox(width: 8),
             GestureDetector(
               onTap: () {
                 setState(() {

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -223,7 +223,8 @@ class ViewerScreenState extends State<ViewerScreen> {
         final msg = json.encode({'type': 'pause_renderer'});
         _webIFrame?.contentWindow?.postMessage(msg.toJS, '*'.toJS);
       } else {
-        _mobileController.runJavaScript("if(window.pauseRenderer) window.pauseRenderer();");
+        _mobileController
+            .runJavaScript("if(window.pauseRenderer) window.pauseRenderer();");
       }
     } catch (_) {}
   }
@@ -235,7 +236,8 @@ class ViewerScreenState extends State<ViewerScreen> {
         final msg = json.encode({'type': 'resume_renderer'});
         _webIFrame?.contentWindow?.postMessage(msg.toJS, '*'.toJS);
       } else {
-        _mobileController.runJavaScript("if(window.resumeRenderer) window.resumeRenderer();");
+        _mobileController.runJavaScript(
+            "if(window.resumeRenderer) window.resumeRenderer();");
       }
     } catch (_) {}
   }
@@ -265,7 +267,8 @@ class ViewerScreenState extends State<ViewerScreen> {
   Future<Map<String, Uint8List>> captureAllFloorScreenshots() async {
     // If the viewer was just mounted, wait up to 8 seconds for WebView initialization
     if (!_isWebViewReady) {
-      debugPrint('[ViewerScreen] Waiting for 3D WebView to initialize before capture...');
+      debugPrint(
+          '[ViewerScreen] Waiting for 3D WebView to initialize before capture...');
       for (int i = 0; i < 80; i++) {
         await Future.delayed(const Duration(milliseconds: 100));
         if (_isWebViewReady) break;
@@ -274,7 +277,8 @@ class ViewerScreenState extends State<ViewerScreen> {
       await Future.delayed(const Duration(milliseconds: 500));
     }
     if (!_isWebViewReady) {
-      debugPrint('[ViewerScreen] Warning: 3D WebView was not ready in time for screenshots.');
+      debugPrint(
+          '[ViewerScreen] Warning: 3D WebView was not ready in time for screenshots.');
       return {};
     }
 
@@ -436,7 +440,7 @@ class ViewerScreenState extends State<ViewerScreen> {
     }
     if (roomCount == 0) roomCount = 4;
 
-    return Container(
+    return Material(
       color: bgColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -456,14 +460,12 @@ class ViewerScreenState extends State<ViewerScreen> {
                             '3D Villa Model',
                             '3D வில்லா மாதிரி',
                           ),
-                          style: GoogleFonts.syne(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
                             color: primaryTextColor,
                             letterSpacing: -0.2,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -475,8 +477,6 @@ class ViewerScreenState extends State<ViewerScreen> {
                             fontSize: 12,
                             color: secondaryTextColor,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -660,13 +660,13 @@ class ViewerScreenState extends State<ViewerScreen> {
                               'Next: Vastu Analysis',
                               'அடுத்தது: வாஸ்து பகுப்பாய்வு',
                             ),
-                            style: GoogleFonts.syne(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: primaryTextColor,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            softWrap: true,
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -678,8 +678,8 @@ class ViewerScreenState extends State<ViewerScreen> {
                               fontSize: 11,
                               color: secondaryTextColor,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            softWrap: true,
                           ),
                         ],
                       ),
@@ -701,7 +701,7 @@ class ViewerScreenState extends State<ViewerScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              config.tr('VIEW VASTU', 'வாஸ்து பார்க்க'),
+                              config.tr('View Vastu', 'வாஸ்து பார்க்க'),
                               style: GoogleFonts.inter(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,

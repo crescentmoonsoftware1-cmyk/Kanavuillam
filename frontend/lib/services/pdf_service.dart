@@ -165,7 +165,7 @@ class PdfService {
       if (floorsMap.containsKey('second')) floorCount = 3;
 
       // Backend server saves elevations as 'variations' (not 'elevations')
-      // visual_data.variations[0].image_url is the AI-generated elevation
+      // visual_data.variations[0].image_url is the generated elevation
       final variations =
           (visualData['variations'] ?? visualData['elevations']) as List? ?? [];
 
@@ -316,7 +316,6 @@ class PdfService {
     // Exact Logo Brand Palette
     final primaryColor = PdfColor.fromHex('#1B212F'); // Architectural Slate Grey (from logo)
     final brandAmber = PdfColor.fromHex('#E58A18');   // Gold Amber Accent (from logo)
-    final slateSteel = PdfColor.fromHex('#364050');
     final slateMuted = PdfColor.fromHex('#64748B');
     final textDark = PdfColor.fromHex('#1E293B');
     final bgLight = PdfColor.fromHex('#F8FAFC');
@@ -404,7 +403,7 @@ class PdfService {
     // =========================================================================
     // PAGE 1: EXECUTIVE COVER PAGE (APP LOGO + USER & PAYMENT DETAILS ONLY)
     // =========================================================================
-    String paymentAmount = 'Rs. 1.00';
+    String paymentAmount = 'Rs. 500.00';
     if (data['amount'] != null) {
       paymentAmount = 'Rs. ${data['amount']}';
     } else if (rawName.contains('|')) {
@@ -498,7 +497,7 @@ class PdfService {
                       pw.SizedBox(height: 6),
                       _buildInfoRow('Email', (data['email'] != null && data['email'].toString().trim().isNotEmpty) ? data['email'].toString() : 'support@kanavuillam.in', textDark),
                       pw.SizedBox(height: 6),
-                      _buildInfoRow('Contact', (data['phone'] != null && data['phone'].toString().trim().isNotEmpty) ? data['phone'].toString() : '+91 75508 80429', textDark),
+                      _buildInfoRow('Contact', (data['phone'] != null && data['phone'].toString().trim().isNotEmpty) ? data['phone'].toString() : 'N/A', textDark),
 
                       pw.SizedBox(height: 14),
                       pw.Container(height: 1, color: borderSlate),
@@ -525,7 +524,7 @@ class PdfService {
                 pw.Spacer(),
 
                 // Minimal bottom branding note
-                pw.Text('Kanavu Illam AI Architectural Engine · Crescent Moon Consulting Services',
+                pw.Text('Kanavu Illam Architectural Engine · Crescent Moon Consulting Services',
                     style: pw.TextStyle(fontSize: 8, color: slateMuted)),
               ],
             ),

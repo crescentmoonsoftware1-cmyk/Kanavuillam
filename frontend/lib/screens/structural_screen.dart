@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -72,9 +72,12 @@ class _StructuralScreenState extends State<StructuralScreen> {
             (modelData['structural_data'] as Map<String, dynamic>?) ??
             {};
 
-    final bool isMultiFloor = rootStructural.containsKey('ground');
-    final structural =
-        isMultiFloor ? (rootStructural[_selectedFloor] ?? {}) : rootStructural;
+    final bool hasFloorMap = rootStructural.containsKey('ground');
+    final bool isMultiFloor = rootStructural.containsKey('first') ||
+        rootStructural.containsKey('second');
+    final structural = hasFloorMap
+        ? (rootStructural[isMultiFloor ? _selectedFloor : 'ground'] ?? {})
+        : rootStructural;
 
     final ground = (modelData['floors'] as Map<String, dynamic>?)?[isMultiFloor
             ? _selectedFloor
@@ -101,7 +104,7 @@ class _StructuralScreenState extends State<StructuralScreen> {
         (overallDims?['height'] as num?)?.toDouble() ??
         30.85;
 
-    final int area = (pw * ph).toInt();
+    final int area = pw.round() * ph.round();
 
     const planName = 'Kanavu Illam';
 
@@ -204,12 +207,12 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 22,
                                     fontWeight: FontWeight.w700,
-                                    color: isDark ? Colors.white : AppColors.inkPrimary,
+                                    color: isDark
+                                        ? Colors.white
+                                        : AppColors.inkPrimary,
                                     letterSpacing: -0.3,
-                                    height: 1.1,
+                                    height: 1.15,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
@@ -219,7 +222,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
-                                    color: isDark ? const Color(0xFF94A3B8) : AppColors.inkQuiet,
+                                    color: isDark
+                                        ? const Color(0xFF94A3B8)
+                                        : AppColors.inkQuiet,
                                   ),
                                 ),
                               ],
@@ -229,9 +234,14 @@ class _StructuralScreenState extends State<StructuralScreen> {
                           Container(
                             padding: const EdgeInsets.all(2),
                             decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF1E293B) : AppColors.card,
+                              color: isDark
+                                  ? const Color(0xFF1E293B)
+                                  : AppColors.card,
                               borderRadius: BorderRadius.circular(100),
-                              border: Border.all(color: isDark ? const Color(0xFF334155) : AppColors.borderLight),
+                              border: Border.all(
+                                  color: isDark
+                                      ? const Color(0xFF334155)
+                                      : AppColors.borderLight),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -245,7 +255,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                         horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
                                       color: !isTamil
-                                          ? (isDark ? const Color(0xFF334155) : AppColors.inkDark)
+                                          ? (isDark
+                                              ? const Color(0xFF334155)
+                                              : AppColors.inkDark)
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(100),
                                     ),
@@ -256,7 +268,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                         fontWeight: FontWeight.w600,
                                         color: !isTamil
                                             ? Colors.white
-                                            : (isDark ? const Color(0xFF94A3B8) : AppColors.inkMuted),
+                                            : (isDark
+                                                ? const Color(0xFF94A3B8)
+                                                : AppColors.inkMuted),
                                       ),
                                     ),
                                   ),
@@ -270,7 +284,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                         horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
                                       color: isTamil
-                                          ? (isDark ? const Color(0xFF334155) : AppColors.inkDark)
+                                          ? (isDark
+                                              ? const Color(0xFF334155)
+                                              : AppColors.inkDark)
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(100),
                                     ),
@@ -281,7 +297,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                         fontWeight: FontWeight.w600,
                                         color: isTamil
                                             ? Colors.white
-                                            : (isDark ? const Color(0xFF94A3B8) : AppColors.inkMuted),
+                                            : (isDark
+                                                ? const Color(0xFF94A3B8)
+                                                : AppColors.inkMuted),
                                       ),
                                     ),
                                   ),
@@ -353,10 +371,13 @@ class _StructuralScreenState extends State<StructuralScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF131B2E) : AppColors.card,
+                        color:
+                            isDark ? const Color(0xFF131B2E) : AppColors.card,
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(
-                            color: isDark ? const Color(0xFF1E293B) : AppColors.borderLight),
+                            color: isDark
+                                ? const Color(0xFF1E293B)
+                                : AppColors.borderLight),
                         boxShadow: isDark
                             ? null
                             : const [
@@ -380,7 +401,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w500,
-                                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                    color: isDark
+                                        ? const Color(0xFF94A3B8)
+                                        : const Color(0xFF64748B),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -391,11 +414,13 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        '${pw.toInt()}\' × ${ph.toInt()}\'',
+                                        '${pw.round()}\' × ${ph.round()}\'',
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 22,
                                           fontWeight: FontWeight.w800,
-                                          color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                          color: isDark
+                                              ? Colors.white
+                                              : const Color(0xFF0F172A),
                                           height: 1.1,
                                         ),
                                       ),
@@ -404,7 +429,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 8, vertical: 3),
                                         decoration: BoxDecoration(
-                                          color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                                          color: isDark
+                                              ? const Color(0xFF1E293B)
+                                              : const Color(0xFFF1F5F9),
                                           borderRadius:
                                               BorderRadius.circular(100),
                                         ),
@@ -413,59 +440,74 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                           style: GoogleFonts.plusJakartaSans(
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.w600,
-                                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                            color: isDark
+                                                ? const Color(0xFF94A3B8)
+                                                : const Color(0xFF64748B),
                                           ),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                const SizedBox(height: 8),
-                                // Floor Dropdown Pill
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
-                                    borderRadius: BorderRadius.circular(100),
-                                    border: Border.all(
-                                        color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-                                  ),
-                                  child: DropdownButtonHideUnderline(
-                                    child: DropdownButton<String>(
-                                      value: isMultiFloor &&
-                                              rootStructural
-                                                  .containsKey(_selectedFloor)
-                                          ? _selectedFloor
-                                          : 'ground',
-                                      isDense: true,
-                                      dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                                      icon: Icon(
-                                          Icons.keyboard_arrow_down_rounded,
-                                          size: 16,
-                                          color: isDark ? Colors.white70 : const Color(0xFF0F172A)),
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                // Multi-Floor Selector Pill (only shown when 1st/2nd floor exist)
+                                if (isMultiFloor) ...[
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: isDark
+                                          ? const Color(0xFF1E293B)
+                                          : const Color(0xFFF8FAFC),
+                                      borderRadius: BorderRadius.circular(100),
+                                      border: Border.all(
+                                          color: isDark
+                                              ? const Color(0xFF334155)
+                                              : const Color(0xFFE2E8F0)),
+                                    ),
+                                    child: DropdownButtonHideUnderline(
+                                      child: DropdownButton<String>(
+                                        value: rootStructural
+                                                .containsKey(_selectedFloor)
+                                            ? _selectedFloor
+                                            : 'ground',
+                                        isDense: true,
+                                        dropdownColor: isDark
+                                            ? const Color(0xFF1E293B)
+                                            : Colors.white,
+                                        icon: Icon(
+                                            Icons.keyboard_arrow_down_rounded,
+                                            size: 16,
+                                            color: isDark
+                                                ? Colors.white70
+                                                : const Color(0xFF0F172A)),
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: isDark
+                                              ? Colors.white
+                                              : const Color(0xFF0F172A),
+                                        ),
+                                        items: rootStructural.keys
+                                            .map<DropdownMenuItem<String>>((k) {
+                                          final titleCase = k.isEmpty
+                                              ? k
+                                              : '${k[0].toUpperCase()}${k.substring(1).toLowerCase()} Floor';
+                                          return DropdownMenuItem<String>(
+                                            value: k,
+                                            child: Text(titleCase),
+                                          );
+                                        }).toList(),
+                                        onChanged: (val) {
+                                          if (val != null) {
+                                            setState(
+                                                () => _selectedFloor = val);
+                                          }
+                                        },
                                       ),
-                                      items: (isMultiFloor
-                                              ? rootStructural.keys.toList()
-                                              : ['ground'])
-                                          .map<DropdownMenuItem<String>>((k) =>
-                                              DropdownMenuItem<String>(
-                                                value: k,
-                                                child: Text(k.toUpperCase()),
-                                              ))
-                                          .toList(),
-                                      onChanged: (val) {
-                                        if (val != null) {
-                                          setState(() => _selectedFloor = val);
-                                        }
-                                      },
                                     ),
                                   ),
-                                ),
+                                ],
                               ],
                             ),
                           ),
@@ -478,7 +520,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
-                                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                                  color: isDark
+                                      ? const Color(0xFF1E293B)
+                                      : const Color(0xFFF1F5F9),
                                   borderRadius: BorderRadius.circular(100),
                                 ),
                                 child: Row(
@@ -487,7 +531,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                     Icon(
                                       Icons.verified_outlined,
                                       size: 13,
-                                      color: isDark ? Colors.white70 : const Color(0xFF0F172A),
+                                      color: isDark
+                                          ? Colors.white70
+                                          : const Color(0xFF0F172A),
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
@@ -495,7 +541,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w600,
-                                        color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                        color: isDark
+                                            ? Colors.white
+                                            : const Color(0xFF0F172A),
                                       ),
                                     ),
                                   ],
@@ -507,12 +555,13 @@ class _StructuralScreenState extends State<StructuralScreen> {
                                     horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
                                   color: isDark
-                                      ? const Color(0xFF064E3B).withValues(alpha: 0.5)
+                                      ? const Color(0xFF064E3B)
+                                          .withValues(alpha: 0.5)
                                       : const Color(0xFFF0FDF4),
                                   borderRadius: BorderRadius.circular(100),
                                   border: Border.all(
                                       color: isDark
-                                          ? const Color(0xFF059669)
+                                          ? const Color(0xFF16A34A)
                                           : const Color(0xFF86EFAC)),
                                 ),
                                 child: Row(
@@ -551,7 +600,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                       decoration: BoxDecoration(
                         border: Border(
                           bottom: BorderSide(
-                            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                            color: isDark
+                                ? const Color(0xFF1E293B)
+                                : const Color(0xFFE2E8F0),
                             width: 1.5,
                           ),
                         ),
@@ -635,7 +686,8 @@ class _StructuralScreenState extends State<StructuralScreen> {
           border: isActive
               ? null
               : Border.all(
-                  color: isDark ? const Color(0xFF1E293B) : AppColors.borderLight),
+                  color:
+                      isDark ? const Color(0xFF1E293B) : AppColors.borderLight),
           boxShadow: isActive
               ? const [
                   BoxShadow(
@@ -691,7 +743,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
                     fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                     color: isActive
                         ? (isDark ? Colors.white : const Color(0xFF0F172A))
-                        : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                        : (isDark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF64748B)),
                   ),
                   maxLines: 1,
                 ),
@@ -703,7 +757,9 @@ class _StructuralScreenState extends State<StructuralScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
                 color: isActive
-                    ? (isDark ? const Color(0xFFE58A18) : const Color(0xFF0F172A))
+                    ? (isDark
+                        ? const Color(0xFFE58A18)
+                        : const Color(0xFF0F172A))
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(2),
               ),
@@ -735,19 +791,21 @@ class _StructuralScreenState extends State<StructuralScreen> {
               _BlueprintCard(
                 title: isTamil
                     ? '3D கட்டமைப்பு தூண் & உத்திரம்'
-                    : '3D STRUCTURAL PILLAR & BEAM SKELETON',
-                child: Container(
-                  height: 380,
-                  width: double.infinity,
-                  color: const Color(0xFFF8FAFC),
-                  child: CustomPaint(
-                    painter: StructuralIsometricPainter(
-                      rooms: rooms,
-                      walls: walls,
-                      pw: pw,
-                      ph: ph,
+                    : '3D Pillar & Beam Skeleton',
+                child: ClipRect(
+                  child: Container(
+                    height: 290,
+                    width: double.infinity,
+                    color: const Color(0xFFF8FAFC),
+                    child: CustomPaint(
+                      painter: StructuralIsometricPainter(
+                        rooms: rooms,
+                        walls: walls,
+                        pw: pw,
+                        ph: ph,
+                      ),
+                      size: Size.infinite,
                     ),
-                    size: Size.infinite,
                   ),
                 ),
               ),
@@ -863,7 +921,9 @@ class _BlueprintCard extends StatelessWidget {
               color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
               border: Border(
                 bottom: BorderSide(
-                  color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                  color: isDark
+                      ? const Color(0xFF334155)
+                      : const Color(0xFFE2E8F0),
                 ),
               ),
             ),
@@ -876,8 +936,8 @@ class _BlueprintCard extends StatelessWidget {
                 letterSpacing: 0.2,
               ),
               textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+              softWrap: true,
             ),
           ),
           child,
@@ -911,15 +971,20 @@ class _FloorPlanCard extends StatelessWidget {
     final isDark = config.isDarkMode;
 
     return _BlueprintCard(
-      title: 'BEAM LAYOUT PLAN (2D BLUEPRINT)',
+      title: '2D Beam Layout Plan',
       child: Container(
-        height: 380,
+        height: 290,
         width: double.infinity,
         padding: const EdgeInsets.all(12),
         color: isDark ? const Color(0xFF0F172A) : Colors.white,
         child: CustomPaint(
-          painter:
-              _BlueprintPainter(rooms: rooms, walls: walls, pw: pw, ph: ph),
+          painter: _BlueprintPainter(
+            rooms: rooms,
+            walls: walls,
+            pw: pw,
+            ph: ph,
+            isDark: isDark,
+          ),
           size: Size.infinite,
         ),
       ),
@@ -964,10 +1029,17 @@ class _BeamScheduleCard extends StatelessWidget {
           ];
 
     return _BlueprintCard(
-      title: 'BEAM SCHEDULE & REINFORCEMENT SPECIFICATIONS',
+      title: 'Beam & Rebar Schedule',
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Table(
+          columnWidths: const {
+            0: FlexColumnWidth(1.6),
+            1: FlexColumnWidth(1.0),
+            2: FlexColumnWidth(1.0),
+            3: FlexColumnWidth(1.0),
+            4: FlexColumnWidth(1.1),
+          },
           border: TableBorder.all(
             color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
             borderRadius: BorderRadius.circular(10),
@@ -975,14 +1047,15 @@ class _BeamScheduleCard extends StatelessWidget {
           children: [
             TableRow(
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                color:
+                    isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
               ),
               children: const [
-                _Cell('MARK', b: true),
-                _Cell('SIZE', b: true),
-                _Cell('TOP', b: true),
-                _Cell('BOT', b: true),
-                _Cell('STIRRUP', b: true),
+                _Cell('Mark', b: true),
+                _Cell('Size', b: true),
+                _Cell('Top', b: true),
+                _Cell('Bot', b: true),
+                _Cell('Stirrup', b: true),
               ],
             ),
             ...rows.map((r) => TableRow(
@@ -1018,10 +1091,17 @@ class _ColumnScheduleCard extends StatelessWidget {
     final isDark = config.isDarkMode;
 
     return _BlueprintCard(
-      title: 'COLUMN SCHEDULE & REINFORCEMENT DETAILS',
+      title: 'Column & Rebar Schedule',
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Table(
+          columnWidths: const {
+            0: FlexColumnWidth(1.6),
+            1: FlexColumnWidth(1.0),
+            2: FlexColumnWidth(1.0),
+            3: FlexColumnWidth(1.0),
+            4: FlexColumnWidth(1.1),
+          },
           border: TableBorder.all(
             color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
             borderRadius: BorderRadius.circular(10),
@@ -1029,13 +1109,14 @@ class _ColumnScheduleCard extends StatelessWidget {
           children: [
             TableRow(
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                color:
+                    isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
               ),
               children: const [
-                _Cell('MARK', b: true),
-                _Cell('SIZE', b: true),
-                _Cell('MAIN STEEL', b: true),
-                _Cell('LATERAL TIES', b: true),
+                _Cell('Mark', b: true),
+                _Cell('Size', b: true),
+                _Cell('Main Steel', b: true),
+                _Cell('Lateral Ties', b: true),
               ],
             ),
             const TableRow(children: [
@@ -1088,7 +1169,7 @@ class _Cell extends StatelessWidget {
           fontWeight: b ? FontWeight.w700 : FontWeight.w500,
         ),
         textAlign: TextAlign.center,
-        maxLines: 2,
+        maxLines: 3,
         overflow: TextOverflow.ellipsis,
       ),
     );
@@ -1105,7 +1186,7 @@ class _TypicalBeamDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _BlueprintCard(
-      title: 'TYPICAL BEAM CROSS-SECTION DETAILED DIAGRAMS',
+      title: 'Beam Cross-Section Details',
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         child: Row(
@@ -1143,7 +1224,8 @@ class _Section extends StatelessWidget {
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1E293B) : Colors.white,
             border: Border.all(
-                color: isDark ? const Color(0xFF94A3B8) : Colors.black, width: 2),
+                color: isDark ? const Color(0xFF94A3B8) : Colors.black,
+                width: 2),
             borderRadius: BorderRadius.circular(4),
           ),
           child: Stack(
@@ -1237,7 +1319,7 @@ class _RccSlabCard extends StatelessWidget {
     final isDark = config.isDarkMode;
 
     return _BlueprintCard(
-      title: 'RCC FLOOR SLAB CROSS-SECTION & LOAD DETAILS',
+      title: 'RCC Slab & Load Details',
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -1253,7 +1335,7 @@ class _RccSlabCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            const _DetailRow('Slab Thickness', '5 Inches (125 mm) R.C.C Slab'),
+            const _DetailRow('Slab Thickness', '5" (125 mm) RCC Slab'),
             const _DetailRow('Concrete Mix', 'M20 Grade (1 : 1.5 : 3 Mix)'),
             const _DetailRow(
                 'Main Steel (Short Span)', '8 mm TMT Fe500 @ 6" c/c'),
@@ -1286,7 +1368,7 @@ class _FootingDetailsCard extends StatelessWidget {
     final isDark = config.isDarkMode;
 
     return _BlueprintCard(
-      title: 'ISOLATED TRAPEZOIDAL FOOTING PLAN & ELEVATION',
+      title: 'Isolated Footing Plan & Elevation',
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -1296,7 +1378,7 @@ class _FootingDetailsCard extends StatelessWidget {
               child: Column(
                 children: [
                   Text(
-                    'TOP VIEW (PLAN)',
+                    'Top View (Plan)',
                     style: GoogleFonts.inter(
                       fontWeight: FontWeight.w700,
                       color: isDark ? Colors.white : const Color(0xFF0F172A),
@@ -1307,7 +1389,7 @@ class _FootingDetailsCard extends StatelessWidget {
                   SizedBox(
                     height: 170,
                     child: CustomPaint(
-                      painter: _FootingTopPainter(),
+                      painter: _FootingTopPainter(isDark: isDark),
                       size: Size.infinite,
                     ),
                   ),
@@ -1319,7 +1401,7 @@ class _FootingDetailsCard extends StatelessWidget {
               child: Column(
                 children: [
                   Text(
-                    'SIDE VIEW (ELEVATION)',
+                    'Side View (Elevation)',
                     style: GoogleFonts.inter(
                       fontWeight: FontWeight.w700,
                       color: isDark ? Colors.white : const Color(0xFF0F172A),
@@ -1330,7 +1412,7 @@ class _FootingDetailsCard extends StatelessWidget {
                   SizedBox(
                     height: 170,
                     child: CustomPaint(
-                      painter: _FootingSidePainter(),
+                      painter: _FootingSidePainter(isDark: isDark),
                       size: Size.infinite,
                     ),
                   ),
@@ -1361,7 +1443,7 @@ class _StructuralSafetyCard extends StatelessWidget {
     }
     final isDark = config.isDarkMode;
 
-    final double areaSqFt = pw * ph;
+    final double areaSqFt = (pw.round() * ph.round()).toDouble();
     final double areaSqm = areaSqFt * 0.092903;
     final double maxSpanFt = math.max(pw, ph) * 0.45;
     final double maxSpanM = maxSpanFt * 0.3048;
@@ -1381,8 +1463,7 @@ class _StructuralSafetyCard extends StatelessWidget {
         math.min(98, (91 + (areaSqFt / 200)).round().clamp(92, 97));
 
     return _BlueprintCard(
-      title:
-          'STRUCTURAL SAFETY & STABILITY CHECK (FOR ${areaSqFt.toInt()} SQFT)',
+      title: 'Structural Safety Check (${areaSqFt.toInt()} Sq Ft)',
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -1396,25 +1477,29 @@ class _StructuralSafetyCard extends StatelessWidget {
                     : const Color(0xFFF0FDF4),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                    color: isDark ? const Color(0xFF059669) : const Color(0xFF86EFAC)),
+                    color: isDark
+                        ? const Color(0xFF16A34A)
+                        : const Color(0xFF86EFAC)),
               ),
               alignment: Alignment.center,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  '$integrityScore / 100 (HIGHLY SAFE)',
-                  style: GoogleFonts.syne(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                    color: isDark ? const Color(0xFF4ADE80) : const Color(0xFF15803D),
-                    letterSpacing: 0.5,
+                  '$integrityScore / 100 (Highly Safe)',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15.5,
+                    color: isDark
+                        ? const Color(0xFF4ADE80)
+                        : const Color(0xFF16A34A),
+                    letterSpacing: 0.1,
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 12),
             _DetailRow('Uploaded Plan Dimensions',
-                '${pw.toInt()}\' × ${ph.toInt()}\' (${areaSqFt.toInt()} sq ft)'),
+                '${pw.round()}\' × ${ph.round()}\' (${areaSqFt.toInt()} sq ft)'),
             const _DetailRow(
                 'Design Standard Compliance', 'IS 456:2000 & IS 1893:2016'),
             _DetailRow('Dead Load (DL)',
@@ -1447,7 +1532,8 @@ class _StructuralMaterialEstimationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double area = (pw > 0 && ph > 0) ? (pw * ph) : 800.0;
+    final double area =
+        (pw > 0 && ph > 0) ? (pw.round() * ph.round()).toDouble() : 800.0;
 
     final int cementBags = (area * 0.40).round();
     final int cementRccBags = (area * 0.30).round();
@@ -1473,13 +1559,13 @@ class _StructuralMaterialEstimationCard extends StatelessWidget {
     final int paintLiters = (area * 0.12).round();
 
     return _BlueprintCard(
-      title: 'STRUCTURAL MATERIAL ESTIMATION (FOR ${area.toInt()} SQFT)',
+      title: 'Structural Material Estimate (${area.toInt()} Sq Ft)',
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             _DetailRow('Plan Built-up Size',
-                '${pw.toInt()}\' × ${ph.toInt()}\' (${area.toInt()} sq ft)'),
+                '${pw.round()}\' × ${ph.round()}\' (${area.toInt()} sq ft)'),
             _DetailRow('Total Cement Required', '$cementBags Bags (50kg each)'),
             _DetailRow('   • Cement for RCC Structure', '$cementRccBags Bags'),
             _DetailRow(
@@ -1532,7 +1618,8 @@ class _DetailRow extends StatelessWidget {
               label,
               style: GoogleFonts.inter(
                 fontWeight: FontWeight.w500,
-                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                color:
+                    isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                 fontSize: 13,
               ),
               maxLines: 2,
@@ -1566,17 +1653,19 @@ class _DetailRow extends StatelessWidget {
 class _BlueprintPainter extends CustomPainter {
   final List<dynamic> rooms, walls;
   final double pw, ph;
+  final bool isDark;
   const _BlueprintPainter(
       {required this.rooms,
       required this.walls,
       required this.pw,
-      required this.ph});
+      required this.ph,
+      this.isDark = false});
 
   @override
   void paint(Canvas canvas, Size size) {
     _drawBase(canvas, size, pw, ph, walls, rooms, (sX, sY) {
       final beamP = Paint()
-        ..color = Colors.black
+        ..color = isDark ? const Color(0xFF94A3B8) : Colors.black
         ..strokeWidth = 2;
       final colP = Paint()..color = Colors.red;
 
@@ -1590,10 +1679,21 @@ class _BlueprintPainter extends CustomPainter {
       }
 
       for (final r in rooms) {
+        final rwPx = ((r['width'] as num?)?.toDouble() ?? 10.0) * sX;
+        final rhPx = ((r['height'] as num?)?.toDouble() ?? 10.0) * sY;
         final mid = Offset(
-            (r['x'] + r['width'] / 2) * sX, (r['y'] + r['height'] / 2) * sY);
-        _text(canvas, r['name'], mid.dx, mid.dy, 10, Colors.black,
-            FontWeight.bold);
+            ((r['x'] as num?)?.toDouble() ?? 0.0) * sX + rwPx / 2,
+            ((r['y'] as num?)?.toDouble() ?? 0.0) * sY + rhPx / 2);
+        _text(
+          canvas,
+          (r['name'] ?? '').toString(),
+          mid.dx,
+          mid.dy,
+          10,
+          isDark ? Colors.white : Colors.black,
+          FontWeight.bold,
+          maxWidth: math.max(24.0, rwPx - 10),
+        );
       }
     });
   }
@@ -1655,19 +1755,21 @@ void _drawBase(
     }
   }
 
-  if (pw > 0) {
-    minX = math.min(minX, 0.0);
-    maxX = math.max(maxX, pw);
-  }
-  if (ph > 0) {
-    minY = math.min(minY, 0.0);
-    maxY = math.max(maxY, ph);
+  if (!hasPoints) {
+    if (pw > 0) {
+      minX = 0.0;
+      maxX = pw;
+    }
+    if (ph > 0) {
+      minY = 0.0;
+      maxY = ph;
+    }
   }
 
   final double layoutW = math.max(1.0, maxX - minX);
   final double layoutH = math.max(1.0, maxY - minY);
 
-  const double pad = 45.0;
+  const double pad = 20.0;
   final double availW = math.max(10.0, size.width - (pad * 2));
   final double availH = math.max(10.0, size.height - (pad * 2));
 
@@ -1710,15 +1812,22 @@ List<Offset> _getWallPts(dynamic w, double sX, double sY) {
   return [Offset(x1 * sX, y1 * sY), Offset(x2 * sX, y2 * sY)];
 }
 
-void _text(Canvas c, String t, double x, double y, double fs, Color col,
-    FontWeight fw) {
-  TextPainter(
+void _text(
+    Canvas c, String t, double x, double y, double fs, Color col, FontWeight fw,
+    {double? maxWidth}) {
+  final tp = TextPainter(
       text: TextSpan(
           text: t,
           style: GoogleFonts.inter(color: col, fontSize: fs, fontWeight: fw)),
-      textDirection: TextDirection.ltr)
-    ..layout()
-    ..paint(c, Offset(x - 10, y - 5));
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      textDirection: TextDirection.ltr);
+  if (maxWidth != null) {
+    tp.layout(maxWidth: maxWidth);
+  } else {
+    tp.layout();
+  }
+  tp.paint(c, Offset(x - tp.width / 2, y - tp.height / 2));
 }
 
 class _SlabCrossSectionTechnicalPainter extends CustomPainter {
@@ -1733,7 +1842,7 @@ class _SlabCrossSectionTechnicalPainter extends CustomPainter {
     final double colW = 45;
     final double colH = 90;
     final double slabThick = 40;
-    final double slabY = h / 2 - slabThick / 2;
+    final double slabY = h * 0.38 - slabThick / 2;
 
     final concretePaint = Paint()
       ..color = const Color(0xFFE2E8F0)
@@ -1795,12 +1904,13 @@ class _SlabCrossSectionTechnicalPainter extends CustomPainter {
     }
 
     _drawText(
-        canvas, 'SLAB THICKNESS = 5" (125mm)', Offset(w / 2, slabY - 18), true);
-    _drawText(canvas, 'MAIN REBAR: 8mm @ 6" c/c', Offset(w / 2, botRebarY + 18),
+        canvas, 'Slab Thickness = 5" (125mm)', Offset(w / 2, slabY - 26), true);
+    _drawText(
+        canvas, 'Cranked Rebar 45° (0.15L)', Offset(w / 2, slabY - 12), false);
+    _drawText(canvas, 'Main Rebar: 8mm @ 6" c/c', Offset(w / 2, botRebarY + 22),
         false);
-    _drawText(canvas, 'CRANKED REBAR 45° (0.15L)',
-        Offset(crankStartX + 10, topRebarY - 15), false);
-    _drawText(canvas, 'CLEAR COVER = 20mm', Offset(45, botRebarY + 18), false);
+    _drawText(
+        canvas, 'Clear Cover = 20mm', Offset(w / 2, botRebarY + 38), false);
   }
 
   void _drawText(Canvas canvas, String text, Offset center, bool bold) {
@@ -1825,6 +1935,9 @@ class _SlabCrossSectionTechnicalPainter extends CustomPainter {
 }
 
 class _FootingTopPainter extends CustomPainter {
+  final bool isDark;
+  const _FootingTopPainter({this.isDark = false});
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
@@ -1834,7 +1947,7 @@ class _FootingTopPainter extends CustomPainter {
     final s = w > h ? h * 0.8 : w * 0.8;
 
     final outlineP = Paint()
-      ..color = Colors.black87
+      ..color = isDark ? const Color(0xFFCBD5E1) : Colors.black87
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
     final fillP = Paint()
@@ -1882,10 +1995,13 @@ class _FootingTopPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
+  bool shouldRepaint(covariant _FootingTopPainter old) => old.isDark != isDark;
 }
 
 class _FootingSidePainter extends CustomPainter {
+  final bool isDark;
+  const _FootingSidePainter({this.isDark = false});
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
@@ -1901,7 +2017,7 @@ class _FootingSidePainter extends CustomPainter {
     final colTop = h * 0.1;
 
     final outlineP = Paint()
-      ..color = Colors.black87
+      ..color = isDark ? const Color(0xFFCBD5E1) : Colors.black87
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
     final fillP = Paint()
@@ -1937,7 +2053,7 @@ class _FootingSidePainter extends CustomPainter {
         Offset(cx + cw, bottomY), Offset(cx + cw, bottomY - 5), spacerP);
 
     final colRebarP = Paint()
-      ..color = Colors.black87
+      ..color = isDark ? const Color(0xFFCBD5E1) : Colors.black87
       ..strokeWidth = 1.5;
     final barX1 = cx - cw / 2 + 6;
     final barX2 = cx + cw / 2 - 6;
@@ -1973,31 +2089,13 @@ class StructuralIsometricPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double isoScale = (size.width / (pw + ph)) * 0.8;
-
     double cosA = 0.866025;
     double sinA = 0.5;
 
     double colW = 1.3;
     double beamH = 1.2;
     double floorH = 16.0;
-
-    double maxZ = floorH * 1.5;
-    double minSy = -maxZ * isoScale;
-    double maxSy = (pw + ph) * sinA * isoScale;
-    double offsetY = size.height / 2 - (minSy + maxSy) / 2;
-
-    double minSx = -ph * cosA * isoScale;
-    double maxSx = pw * cosA * isoScale;
-    double offsetX = size.width / 2 - (minSx + maxSx) / 2;
-
-    canvas.translate(offsetX, offsetY);
-
-    Offset project(double x, double y, double z) {
-      double sx = (x - y) * cosA * isoScale;
-      double sy = (x + y) * sinA * isoScale - (z * isoScale);
-      return Offset(sx, sy);
-    }
+    double maxZ = floorH * 1.15 + beamH;
 
     Set<String> colSet = {};
     List<Offset> colPoints = [];
@@ -2010,6 +2108,50 @@ class StructuralIsometricPainter extends CustomPainter {
           colPoints.add(pt);
         }
       }
+    }
+
+    // Compute exact unscaled projected bounds of all pillars/walls so the
+    // 3D skeleton fits cleanly with balanced padding and zero bottom clipping.
+    double rawMinX = double.infinity, rawMaxX = double.negativeInfinity;
+    double rawMinY = double.infinity, rawMaxY = double.negativeInfinity;
+
+    void includePoint(double x, double y, double z) {
+      final sx = (x - y) * cosA;
+      final sy = (x + y) * sinA - z;
+      if (sx < rawMinX) rawMinX = sx;
+      if (sx > rawMaxX) rawMaxX = sx;
+      if (sy < rawMinY) rawMinY = sy;
+      if (sy > rawMaxY) rawMaxY = sy;
+    }
+
+    if (colPoints.isNotEmpty) {
+      for (final pt in colPoints) {
+        includePoint(pt.dx, pt.dy, 0);
+        includePoint(pt.dx, pt.dy, maxZ);
+      }
+    } else {
+      includePoint(0, 0, 0);
+      includePoint(pw, ph, maxZ);
+    }
+
+    const double padPx = 22.0;
+    final double rawW = (rawMaxX - rawMinX).clamp(1.0, double.infinity);
+    final double rawH = (rawMaxY - rawMinY).clamp(1.0, double.infinity);
+    final double scaleX = (size.width - padPx * 2) / rawW;
+    final double scaleY = (size.height - padPx * 2) / rawH;
+    final double isoScale = scaleX < scaleY ? scaleX : scaleY;
+
+    final double offsetX =
+        size.width / 2 - ((rawMinX + rawMaxX) / 2) * isoScale;
+    final double offsetY =
+        size.height / 2 - ((rawMinY + rawMaxY) / 2) * isoScale;
+
+    canvas.translate(offsetX, offsetY);
+
+    Offset project(double x, double y, double z) {
+      double sx = (x - y) * cosA * isoScale;
+      double sy = (x + y) * sinA * isoScale - (z * isoScale);
+      return Offset(sx, sy);
     }
 
     final pillarFaceTop = Paint()..color = const Color(0xFF60A5FA);

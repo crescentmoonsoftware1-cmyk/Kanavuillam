@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -199,19 +199,20 @@ class _EstimationScreenState extends State<EstimationScreen> {
         (modelData?['project']?['height'] as num?)?.toDouble() ??
         0.0;
 
-    // Total area calculation
-    double totalArea = (rootCost['total_area_sqft'] as num?)?.toDouble() ??
-        (widget.projectData['total_area_sqft'] as num?)?.toDouble() ??
-        0.0;
-    if (totalArea <= 0 && w > 0 && l > 0) {
-      totalArea = w * l;
-    }
+    // Total area calculation (keep Width × Length mathematically consistent)
+    final int wInt = w.round();
+    final int lInt = l.round();
+    double totalArea = (wInt > 0 && lInt > 0)
+        ? (wInt * lInt).toDouble()
+        : ((rootCost['total_area_sqft'] as num?)?.toDouble() ??
+            (widget.projectData['total_area_sqft'] as num?)?.toDouble() ??
+            0.0);
     if (totalArea <= 0) totalArea = 1200.0; // Default Standard Plan
 
     const planName = 'Kanavu Illam';
 
     final String dimsText =
-        (w > 0 && l > 0) ? '${w.toInt()}\' × ${l.toInt()}\'' : 'Standard Floor';
+        (wInt > 0 && lInt > 0) ? '$wInt\' × $lInt\'' : 'Standard Floor';
 
     // Base Rate with dynamic calibrator factors
     double baseRate = (_tierSqftRates[_selectedTier] ?? 2250.0) *
@@ -292,12 +293,12 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 22,
                                     fontWeight: FontWeight.w700,
-                                    color: isDark ? Colors.white : AppColors.inkPrimary,
+                                    color: isDark
+                                        ? Colors.white
+                                        : AppColors.inkPrimary,
                                     letterSpacing: -0.3,
-                                    height: 1.1,
+                                    height: 1.15,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
@@ -307,7 +308,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
-                                    color: isDark ? const Color(0xFF94A3B8) : AppColors.inkQuiet,
+                                    color: isDark
+                                        ? const Color(0xFF94A3B8)
+                                        : AppColors.inkQuiet,
                                   ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -319,10 +322,14 @@ class _EstimationScreenState extends State<EstimationScreen> {
                           Container(
                             padding: const EdgeInsets.all(2),
                             decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF1E293B) : AppColors.card,
+                              color: isDark
+                                  ? const Color(0xFF1E293B)
+                                  : AppColors.card,
                               borderRadius: BorderRadius.circular(100),
                               border: Border.all(
-                                  color: isDark ? const Color(0xFF334155) : AppColors.borderLight),
+                                  color: isDark
+                                      ? const Color(0xFF334155)
+                                      : AppColors.borderLight),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -336,7 +343,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                         horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
                                       color: !isTamil
-                                          ? (isDark ? Colors.white : AppColors.inkDark)
+                                          ? (isDark
+                                              ? Colors.white
+                                              : AppColors.inkDark)
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(100),
                                     ),
@@ -346,8 +355,12 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
                                         color: !isTamil
-                                            ? (isDark ? Colors.black : Colors.white)
-                                            : (isDark ? const Color(0xFF94A3B8) : AppColors.inkMuted),
+                                            ? (isDark
+                                                ? Colors.black
+                                                : Colors.white)
+                                            : (isDark
+                                                ? const Color(0xFF94A3B8)
+                                                : AppColors.inkMuted),
                                       ),
                                     ),
                                   ),
@@ -361,7 +374,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                         horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
                                       color: isTamil
-                                          ? (isDark ? Colors.white : AppColors.inkDark)
+                                          ? (isDark
+                                              ? Colors.white
+                                              : AppColors.inkDark)
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(100),
                                     ),
@@ -371,8 +386,12 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
                                         color: isTamil
-                                            ? (isDark ? Colors.black : Colors.white)
-                                            : (isDark ? const Color(0xFF94A3B8) : AppColors.inkMuted),
+                                            ? (isDark
+                                                ? Colors.black
+                                                : Colors.white)
+                                            : (isDark
+                                                ? const Color(0xFF94A3B8)
+                                                : AppColors.inkMuted),
                                       ),
                                     ),
                                   ),
@@ -444,10 +463,13 @@ class _EstimationScreenState extends State<EstimationScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF131B2E) : AppColors.card,
+                        color:
+                            isDark ? const Color(0xFF131B2E) : AppColors.card,
                         borderRadius: BorderRadius.circular(28),
                         border: Border.all(
-                            color: isDark ? const Color(0xFF1E293B) : AppColors.borderLight),
+                            color: isDark
+                                ? const Color(0xFF1E293B)
+                                : AppColors.borderLight),
                         boxShadow: const [
                           BoxShadow(
                             color: Color(0x141B212F),
@@ -474,7 +496,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
-                                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                        color: isDark
+                                            ? const Color(0xFF94A3B8)
+                                            : const Color(0xFF64748B),
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -487,7 +511,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 28,
                                           fontWeight: FontWeight.w800,
-                                          color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                          color: isDark
+                                              ? Colors.white
+                                              : const Color(0xFF0F172A),
                                           letterSpacing: -0.5,
                                           height: 1.15,
                                         ),
@@ -498,7 +524,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
-                                        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                                        color: isDark
+                                            ? const Color(0xFF1E293B)
+                                            : const Color(0xFFF1F5F9),
                                         borderRadius:
                                             BorderRadius.circular(100),
                                       ),
@@ -509,7 +537,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w500,
-                                          color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                          color: isDark
+                                              ? const Color(0xFF94A3B8)
+                                              : const Color(0xFF64748B),
                                         ),
                                       ),
                                     ),
@@ -525,7 +555,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 10, vertical: 5),
                                     decoration: BoxDecoration(
-                                      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                                      color: isDark
+                                          ? const Color(0xFF1E293B)
+                                          : const Color(0xFFF1F5F9),
                                       borderRadius: BorderRadius.circular(100),
                                     ),
                                     child: Row(
@@ -534,7 +566,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                         Icon(
                                           Icons.architecture,
                                           size: 14,
-                                          color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                          color: isDark
+                                              ? Colors.white
+                                              : const Color(0xFF0F172A),
                                         ),
                                         const SizedBox(width: 5),
                                         Text(
@@ -542,7 +576,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                           style: GoogleFonts.plusJakartaSans(
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.w600,
-                                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                            color: isDark
+                                                ? Colors.white
+                                                : const Color(0xFF0F172A),
                                           ),
                                         ),
                                       ],
@@ -556,13 +592,14 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                           horizontal: 10, vertical: 5),
                                       decoration: BoxDecoration(
                                         color: isDark
-                                            ? const Color(0xFF064E3B).withValues(alpha: 0.5)
+                                            ? const Color(0xFF064E3B)
+                                                .withValues(alpha: 0.5)
                                             : const Color(0xFFF0FDF4),
                                         borderRadius:
                                             BorderRadius.circular(100),
                                         border: Border.all(
                                             color: isDark
-                                                ? const Color(0xFF059669)
+                                                ? const Color(0xFF16A34A)
                                                 : const Color(0xFF86EFAC)),
                                       ),
                                       child: Row(
@@ -599,9 +636,13 @@ class _EstimationScreenState extends State<EstimationScreen> {
                             ],
                           ),
                           const SizedBox(height: 12),
-                          Divider(height: 1, color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0)),
+                          Divider(
+                              height: 1,
+                              color: isDark
+                                  ? const Color(0xFF1E293B)
+                                  : const Color(0xFFE2E8F0)),
                           const SizedBox(height: 12),
-                          // 3 Dropdown Pills in a row
+                          // Balanced 3-Column Dropdown Pills (even spacing across container)
                           Row(
                             children: [
                               Expanded(
@@ -627,7 +668,7 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                   },
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: _buildFactorDropdown(
                                   label: isTamil ? 'மண்' : 'Soil',
@@ -650,7 +691,7 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                   },
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: _buildFactorDropdown(
                                   label: isTamil ? 'இடம்' : 'Location',
@@ -685,7 +726,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                       decoration: BoxDecoration(
                         border: Border(
                           bottom: BorderSide(
-                            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                            color: isDark
+                                ? const Color(0xFF1E293B)
+                                : const Color(0xFFE2E8F0),
                             width: 1.5,
                           ),
                         ),
@@ -762,7 +805,8 @@ class _EstimationScreenState extends State<EstimationScreen> {
           border: isActive
               ? null
               : Border.all(
-                  color: isDark ? const Color(0xFF334155) : AppColors.borderLight),
+                  color:
+                      isDark ? const Color(0xFF334155) : AppColors.borderLight),
           boxShadow: isActive
               ? const [
                   BoxShadow(
@@ -818,7 +862,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                     fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                     color: isActive
                         ? (isDark ? Colors.white : const Color(0xFF0F172A))
-                        : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                        : (isDark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF64748B)),
                   ),
                   maxLines: 1,
                 ),
@@ -849,59 +895,86 @@ class _EstimationScreenState extends State<EstimationScreen> {
     bool isDark = false,
   }) {
     final dropdownItems = menuItems ?? items;
-    return Container(
-      height: 36,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(100),
-        border: Border.all(
-            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+    final activeKey = items.containsKey(value) ? value : items.keys.first;
+    final activeLabel = items[activeKey] ?? '';
+
+    return PopupMenuButton<String>(
+      initialValue: activeKey,
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 6),
+      elevation: 6,
+      color: isDark ? const Color(0xFF1E293B) : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+        ),
       ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: items.containsKey(value) ? value : items.keys.first,
-          isDense: true,
-          isExpanded: true,
-          elevation: 4,
-          borderRadius: BorderRadius.circular(16),
-          dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-          icon: Icon(
-            Icons.keyboard_arrow_down_rounded,
-            size: 16,
-            color: isDark ? const Color(0xFF94A3B8) : AppColors.inkQuiet,
-          ),
-          selectedItemBuilder: (BuildContext context) {
-            return items.entries.map((e) {
-              return Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  e.value,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : AppColors.inkPrimary,
+      onSelected: onChanged,
+      itemBuilder: (BuildContext context) {
+        return dropdownItems.entries.map((e) {
+          final isSelected = e.key == activeKey;
+          return PopupMenuItem<String>(
+            value: e.key,
+            height: 40,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    e.value,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12.5,
+                      fontWeight:
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected
+                          ? const Color(0xFFE58A18)
+                          : (isDark ? Colors.white : AppColors.inkPrimary),
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              );
-            }).toList();
-          },
-          items: dropdownItems.entries.map((e) {
-            return DropdownMenuItem<String>(
-              value: e.key,
+                if (isSelected)
+                  const Icon(
+                    Icons.check_rounded,
+                    size: 16,
+                    color: Color(0xFFE58A18),
+                  ),
+              ],
+            ),
+          );
+        }).toList();
+      },
+      child: Container(
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(100),
+          border: Border.all(
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
               child: Text(
-                e.value,
+                activeLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   color: isDark ? Colors.white : AppColors.inkPrimary,
                 ),
               ),
-            );
-          }).toList(),
-          onChanged: onChanged,
+            ),
+            const SizedBox(width: 4),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 16,
+              color: isDark ? const Color(0xFF94A3B8) : AppColors.inkQuiet,
+            ),
+          ],
         ),
       ),
     );
@@ -1041,7 +1114,8 @@ class _EstimationScreenState extends State<EstimationScreen> {
               color: isDark ? const Color(0xFF131B2E) : AppColors.card,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                  color: isDark ? const Color(0xFF1E293B) : AppColors.cardBorder),
+                  color:
+                      isDark ? const Color(0xFF1E293B) : AppColors.cardBorder),
             ),
             child: Row(
               children: [
@@ -1055,7 +1129,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                             : 'Total Builtup Area',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.5,
-                          color: isDark ? const Color(0xFF94A3B8) : AppColors.textMuted,
+                          color: isDark
+                              ? const Color(0xFF94A3B8)
+                              : AppColors.textMuted,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -1080,7 +1156,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                             : 'Effective Sq.Ft Rate',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.5,
-                          color: isDark ? const Color(0xFF94A3B8) : AppColors.textMuted,
+                          color: isDark
+                              ? const Color(0xFF94A3B8)
+                              : AppColors.textMuted,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -1129,15 +1207,16 @@ class _EstimationScreenState extends State<EstimationScreen> {
           border: isSelected
               ? Border.all(color: const Color(0xFFE58A18), width: 2.0)
               : Border.all(
-                  color: isDark ? const Color(0xFF1E293B) : AppColors.cardBorder,
+                  color:
+                      isDark ? const Color(0xFF1E293B) : AppColors.cardBorder,
                   width: 1.0),
-          boxShadow: isDark
+          boxShadow: (isDark || !isSelected)
               ? null
               : const [
                   BoxShadow(
                     color: Color(0x141B212F),
-                    blurRadius: 32,
-                    offset: Offset(0, 12),
+                    blurRadius: 24,
+                    offset: Offset(0, 8),
                   ),
                 ],
         ),
@@ -1164,10 +1243,12 @@ class _EstimationScreenState extends State<EstimationScreen> {
                           '· $subtitle',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
-                            color: isDark ? const Color(0xFF94A3B8) : AppColors.textMuted,
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : AppColors.textMuted,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
+                          softWrap: true,
                         ),
                       ),
                     ],
@@ -1179,17 +1260,19 @@ class _EstimationScreenState extends State<EstimationScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1E293B) : AppColors.innerPanel,
+                      color: isDark
+                          ? const Color(0xFF1E293B)
+                          : AppColors.innerPanel,
                       borderRadius: BorderRadius.circular(100),
-                      border: Border.all(
-                          color: isDark ? const Color(0xFF334155) : AppColors.cardBorder),
                     ),
                     child: Text(
                       isTamil ? 'பரிந்துரை' : 'Popular',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: isDark ? const Color(0xFFFBBF24) : AppColors.textTitle,
+                        color: isDark
+                            ? const Color(0xFFFBBF24)
+                            : AppColors.textTitle,
                       ),
                     ),
                   ),
@@ -1201,7 +1284,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                     border: Border.all(
                       color: isSelected
                           ? AppColors.orangeHighlight
-                          : (isDark ? const Color(0xFF334155) : AppColors.cardBorder),
+                          : (isDark
+                              ? const Color(0xFF334155)
+                              : AppColors.cardBorder),
                       width: 1.5,
                     ),
                   ),
@@ -1249,7 +1334,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? const Color(0xFF94A3B8) : AppColors.textBody,
+                          color: isDark
+                              ? const Color(0xFF94A3B8)
+                              : AppColors.textBody,
                         ),
                       ),
                     ],
@@ -1261,12 +1348,13 @@ class _EstimationScreenState extends State<EstimationScreen> {
                     showDialog(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        backgroundColor: isDark ? const Color(0xFF131B2E) : Colors.white,
+                        backgroundColor:
+                            isDark ? const Color(0xFF131B2E) : Colors.white,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20)),
                         title: Text(
                           '$tierName ${isTamil ? 'விவரக்குறிப்பு' : 'Specifications'}',
-                          style: GoogleFonts.syne(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             color: isDark ? Colors.white : AppColors.textTitle,
@@ -1277,7 +1365,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                           style: GoogleFonts.inter(
                             fontSize: 13,
                             height: 1.6,
-                            color: isDark ? const Color(0xFFE2E8F0) : AppColors.textPrimary,
+                            color: isDark
+                                ? const Color(0xFFE2E8F0)
+                                : AppColors.textPrimary,
                           ),
                         ),
                         actions: [
@@ -1287,7 +1377,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                               isTamil ? 'மூடு' : 'Close',
                               style: GoogleFonts.inter(
                                 fontWeight: FontWeight.w600,
-                                color: isDark ? const Color(0xFF38BDF8) : AppColors.textTitle,
+                                color: isDark
+                                    ? const Color(0xFF38BDF8)
+                                    : AppColors.textTitle,
                               ),
                             ),
                           )
@@ -1299,10 +1391,14 @@ class _EstimationScreenState extends State<EstimationScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1E293B) : AppColors.innerPanel,
+                      color: isDark
+                          ? const Color(0xFF1E293B)
+                          : AppColors.innerPanel,
                       borderRadius: BorderRadius.circular(100),
                       border: Border.all(
-                          color: isDark ? const Color(0xFF334155) : AppColors.cardBorder),
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : AppColors.cardBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1310,7 +1406,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                         Icon(
                           Icons.info_outline,
                           size: 13,
-                          color: isDark ? const Color(0xFF94A3B8) : AppColors.textBody,
+                          color: isDark
+                              ? const Color(0xFF94A3B8)
+                              : AppColors.textBody,
                         ),
                         const SizedBox(width: 5),
                         Text(
@@ -1318,7 +1416,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? const Color(0xFFE2E8F0) : AppColors.textBody,
+                            color: isDark
+                                ? const Color(0xFFE2E8F0)
+                                : AppColors.textBody,
                           ),
                         ),
                       ],
@@ -1348,43 +1448,43 @@ class _EstimationScreenState extends State<EstimationScreen> {
         'name':
             isTamil ? '1. அடித்தளம் & மண் வேலை' : '1. Earthwork & Foundation',
         'pct': 0.15,
-        'color': isDark ? const Color(0xFF60A5FA) : const Color(0xFF000000),
+        'color': isDark ? const Color(0xFFE58A18) : const Color(0xFF1B212F),
       },
       {
         'name': isTamil
             ? '2. RCC கட்டமைப்பு & தூண்கள்'
             : '2. RCC Framing & Columns',
         'pct': 0.30,
-        'color': isDark ? const Color(0xFF38BDF8) : const Color(0xFF262626),
+        'color': isDark ? const Color(0xFFFBA73B) : const Color(0xFF364050),
       },
       {
         'name':
             isTamil ? '3. செங்கல் சுவர் கட்டுமானம்' : '3. Brickwork & Walls',
         'pct': 0.18,
-        'color': isDark ? const Color(0xFFF59E0B) : const Color(0xFF4A4A4A),
+        'color': isDark ? const Color(0xFF38BDF8) : const Color(0xFFE58A18),
       },
       {
         'name': isTamil ? '4. பூச்சு & தளப்பணி' : '4. Plastering & Weathering',
         'pct': 0.12,
-        'color': isDark ? const Color(0xFF10B981) : const Color(0xFF6E6E6E),
+        'color': isDark ? const Color(0xFF16A34A) : const Color(0xFF64748B),
       },
       {
         'name': isTamil ? '5. தரை டைல்ஸ் பதித்தல்' : '5. Flooring & Tiling',
         'pct': 0.10,
-        'color': isDark ? const Color(0xFFA855F7) : const Color(0xFF9E9E9E),
+        'color': isDark ? const Color(0xFFFBBF24) : const Color(0xFF8E94A0),
       },
       {
         'name':
             isTamil ? '6. குழாய் & மின்சார பணி' : '6. Plumbing & Electrical',
         'pct': 0.09,
-        'color': isDark ? const Color(0xFFEC4899) : const Color(0xFFC4C4C4),
+        'color': isDark ? const Color(0xFF94A3B8) : const Color(0xFFCBD5E1),
       },
       {
         'name': isTamil
             ? '7. வர்ணம் பூசுதல் & ஒப்படைப்பு'
             : '7. Painting & Handover',
         'pct': 0.06,
-        'color': isDark ? const Color(0xFF94A3B8) : const Color(0xFFE2E8F0),
+        'color': isDark ? const Color(0xFF475569) : const Color(0xFFE2E8F0),
       },
     ];
 
@@ -1404,7 +1504,8 @@ class _EstimationScreenState extends State<EstimationScreen> {
           color: isDark ? const Color(0xFF131B2E) : Colors.white,
           borderRadius: BorderRadius.circular(28),
           border: Border.all(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
+              color:
+                  isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
           boxShadow: isDark
               ? null
               : const [
@@ -1442,7 +1543,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                      color: isDark
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF64748B),
                     ),
                   ),
                 ),
@@ -1498,10 +1601,12 @@ class _EstimationScreenState extends State<EstimationScreen> {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF0F172A),
+                              color: isDark
+                                  ? const Color(0xFFE2E8F0)
+                                  : const Color(0xFF0F172A),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            softWrap: true,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -1511,7 +1616,8 @@ class _EstimationScreenState extends State<EstimationScreen> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            color:
+                                isDark ? Colors.white : const Color(0xFF0F172A),
                           ),
                         ),
                       ],
@@ -1521,7 +1627,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                     Divider(
                       height: 22,
                       thickness: 1,
-                      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                      color: isDark
+                          ? const Color(0xFF1E293B)
+                          : const Color(0xFFF1F5F9),
                     ),
                 ],
               );
@@ -1772,7 +1880,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                     border: Border.all(
                       color: isStageActive
                           ? (isDark ? Colors.white : const Color(0xFF0F172A))
-                          : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                          : (isDark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFE2E8F0)),
                     ),
                   ),
                   child: Text(
@@ -1783,7 +1893,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                           isStageActive ? FontWeight.w700 : FontWeight.w600,
                       color: isStageActive
                           ? (isDark ? Colors.black : Colors.white)
-                          : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569)),
+                          : (isDark
+                              ? const Color(0xFF94A3B8)
+                              : const Color(0xFF475569)),
                     ),
                   ),
                 ),
@@ -1802,7 +1914,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
               color: isDark ? const Color(0xFF131B2E) : Colors.white,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
+                  color: isDark
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFF1F5F9)),
               boxShadow: isDark
                   ? null
                   : const [
@@ -1826,12 +1940,14 @@ class _EstimationScreenState extends State<EstimationScreen> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w800,
-                          color: isDark ? Colors.white : const Color(0xFF0F172A),
+                          color:
+                              isDark ? Colors.white : const Color(0xFF0F172A),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                        softWrap: true,
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       '₹${_formatIndianCurrency(stageSum.round())}',
                       style: GoogleFonts.plusJakartaSans(
@@ -1849,7 +1965,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                    color: isDark
+                        ? const Color(0xFF1E293B)
+                        : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -1861,23 +1979,23 @@ class _EstimationScreenState extends State<EstimationScreen> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       Expanded(
                         flex: 4,
                         child: Text(
-                          isTamil ? 'அளவு & அலகு விலை' : 'Qty & Unit Rate',
+                          isTamil ? 'அளவு & விலை' : 'Qty & Rate',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       Expanded(
@@ -1888,10 +2006,10 @@ class _EstimationScreenState extends State<EstimationScreen> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
@@ -1904,8 +2022,11 @@ class _EstimationScreenState extends State<EstimationScreen> {
                   child: ListView.separated(
                     physics: const BouncingScrollPhysics(),
                     itemCount: items.length,
-                    separatorBuilder: (_, __) =>
-                        Divider(height: 1, color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
+                    separatorBuilder: (_, __) => Divider(
+                        height: 1,
+                        color: isDark
+                            ? const Color(0xFF1E293B)
+                            : const Color(0xFFF1F5F9)),
                     itemBuilder: (context, i) {
                       final it = items[i];
                       double qty = (it['qty'] as num).toDouble();
@@ -1924,7 +2045,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                  color: isDark
+                                      ? Colors.white
+                                      : const Color(0xFF0F172A),
                                 ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -1939,7 +2062,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w500,
-                                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                      color: isDark
+                                          ? const Color(0xFF94A3B8)
+                                          : const Color(0xFF64748B),
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -1950,7 +2075,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w500,
-                                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                      color: isDark
+                                          ? const Color(0xFF94A3B8)
+                                          : const Color(0xFF64748B),
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -1966,10 +2093,12 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w800,
-                                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                  color: isDark
+                                      ? Colors.white
+                                      : const Color(0xFF0F172A),
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
+                                softWrap: true,
                               ),
                             ),
                           ],
@@ -1980,7 +2109,11 @@ class _EstimationScreenState extends State<EstimationScreen> {
                 ),
 
                 // Bottom Pagination Row
-                Divider(height: 1, color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
+                Divider(
+                    height: 1,
+                    color: isDark
+                        ? const Color(0xFF1E293B)
+                        : const Color(0xFFF1F5F9)),
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1994,10 +2127,13 @@ class _EstimationScreenState extends State<EstimationScreen> {
                         width: 38,
                         height: 38,
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                          color:
+                              isDark ? const Color(0xFF1E293B) : Colors.white,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                            color: isDark
+                                ? const Color(0xFF334155)
+                                : const Color(0xFFE2E8F0),
                             width: 1.2,
                           ),
                         ),
@@ -2005,8 +2141,12 @@ class _EstimationScreenState extends State<EstimationScreen> {
                           Icons.arrow_back,
                           size: 16,
                           color: safeIdx > 0
-                              ? (isDark ? Colors.white : const Color(0xFF0F172A))
-                              : (isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1)),
+                              ? (isDark
+                                  ? Colors.white
+                                  : const Color(0xFF0F172A))
+                              : (isDark
+                                  ? const Color(0xFF475569)
+                                  : const Color(0xFFCBD5E1)),
                         ),
                       ),
                     ),
@@ -2017,7 +2157,8 @@ class _EstimationScreenState extends State<EstimationScreen> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            color:
+                                isDark ? Colors.white : const Color(0xFF0F172A),
                           ),
                         ),
                         const SizedBox(height: 5),
@@ -2031,7 +2172,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                               decoration: BoxDecoration(
                                 color: isDotActive
                                     ? const Color(0xFFE58A18)
-                                    : (isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1)),
+                                    : (isDark
+                                        ? const Color(0xFF334155)
+                                        : const Color(0xFFCBD5E1)),
                                 borderRadius: isDotActive
                                     ? BorderRadius.circular(100)
                                     : null,
@@ -2055,7 +2198,9 @@ class _EstimationScreenState extends State<EstimationScreen> {
                         decoration: BoxDecoration(
                           color: safeIdx < boqStages.length - 1
                               ? const Color(0xFFE58A18)
-                              : (isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0)),
+                              : (isDark
+                                  ? const Color(0xFF1E293B)
+                                  : const Color(0xFFE2E8F0)),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -2154,13 +2299,13 @@ class _EstimationScreenState extends State<EstimationScreen> {
                   isTamil
                       ? 'பிராண்ட் தேர்வு & நேரலை விலை'
                       : 'Live Brand Customizer',
-                  style: GoogleFonts.syne(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: isDark ? Colors.white : AppColors.textTitle,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                  softWrap: true,
                 ),
               ),
               if (_customMaterialPrices.isNotEmpty)
@@ -2249,8 +2394,8 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                     ? Colors.white
                                     : AppColors.textPrimary,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              maxLines: 2,
+                              softWrap: true,
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -2267,7 +2412,7 @@ class _EstimationScreenState extends State<EstimationScreen> {
                       ),
                       Text(
                         '₹${_formatIndianCurrency(itemTotal.round())}',
-                        style: GoogleFonts.syne(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                           color: isDark ? Colors.white : AppColors.textTitle,
@@ -2293,16 +2438,14 @@ class _EstimationScreenState extends State<EstimationScreen> {
                               : availableBrands.first['name'],
                           isDense: true,
                           isExpanded: true,
-                          dropdownColor: isDark
-                              ? const Color(0xFF1E293B)
-                              : Colors.white,
+                          dropdownColor:
+                              isDark ? const Color(0xFF1E293B) : Colors.white,
                           borderRadius: BorderRadius.circular(14),
                           icon: Icon(
                             Icons.keyboard_arrow_down,
                             size: 16,
-                            color: isDark
-                                ? Colors.white70
-                                : AppColors.textTitle,
+                            color:
+                                isDark ? Colors.white70 : AppColors.textTitle,
                           ),
                           style: GoogleFonts.inter(
                             fontSize: 11.5,
@@ -2321,8 +2464,8 @@ class _EstimationScreenState extends State<EstimationScreen> {
                                       ? Colors.white
                                       : AppColors.textTitle,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
+                                softWrap: true,
                               ),
                             );
                           }).toList(),
@@ -2353,7 +2496,7 @@ class _EstimationScreenState extends State<EstimationScreen> {
               isTamil
                   ? 'கூடுதலாக சேர்க்கப்பட்ட பொருட்கள்'
                   : 'Added Custom Materials',
-              style: GoogleFonts.syne(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: isDark ? Colors.white : AppColors.textTitle,
@@ -2398,12 +2541,11 @@ class _EstimationScreenState extends State<EstimationScreen> {
                             style: GoogleFonts.inter(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? Colors.white
-                                  : AppColors.textPrimary,
+                              color:
+                                  isDark ? Colors.white : AppColors.textPrimary,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            softWrap: true,
                           ),
                           Text(
                             '${qty.toInt()} ${item.unit} · ₹${price.toInt()}/${item.unit}',
@@ -2419,7 +2561,7 @@ class _EstimationScreenState extends State<EstimationScreen> {
                     ),
                     Text(
                       '₹${_formatIndianCurrency(subtotal.round())}',
-                      style: GoogleFonts.syne(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         color: isDark ? Colors.white : AppColors.textTitle,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_colors.dart';
 
@@ -64,16 +64,22 @@ class AppConfigProvider extends ChangeNotifier {
   }
 
   // Dynamic Theme Colors
-  Color get bgColor => _isDarkMode ? const Color(0xFF11141A) : AppColors.background;
+  Color get bgColor =>
+      _isDarkMode ? const Color(0xFF11141A) : AppColors.background;
   Color get cardColor => _isDarkMode ? const Color(0xFF1A202C) : AppColors.card;
-  Color get elevatedCardColor => _isDarkMode ? const Color(0xFF222938) : const Color(0xFFF1F5F9);
+  Color get elevatedCardColor =>
+      _isDarkMode ? const Color(0xFF222938) : const Color(0xFFF1F5F9);
   Color get primaryTextColor => _isDarkMode ? Colors.white : AppColors.deepInk;
-  Color get secondaryTextColor => _isDarkMode ? const Color(0xFF94A3B8) : AppColors.quietGrey;
-  Color get readingTextColor => _isDarkMode ? const Color(0xFFCBD5E1) : AppColors.readingSlate;
-  Color get borderColor => _isDarkMode ? const Color(0xFF2D3748) : AppColors.cardBorder;
-  Color get surfacePillColor => _isDarkMode ? const Color(0xFF242C3D) : AppColors.innerPanel;
-  Color get splashColor => _isDarkMode 
-      ? Colors.white.withValues(alpha: 0.08) 
+  Color get secondaryTextColor =>
+      _isDarkMode ? const Color(0xFF94A3B8) : AppColors.quietGrey;
+  Color get readingTextColor =>
+      _isDarkMode ? const Color(0xFFCBD5E1) : AppColors.readingSlate;
+  Color get borderColor =>
+      _isDarkMode ? const Color(0xFF2D3748) : AppColors.cardBorder;
+  Color get surfacePillColor =>
+      _isDarkMode ? const Color(0xFF242C3D) : AppColors.innerPanel;
+  Color get splashColor => _isDarkMode
+      ? Colors.white.withValues(alpha: 0.08)
       : AppColors.amber.withValues(alpha: 0.08);
 
   LinearGradient get canvasGradient => _isDarkMode

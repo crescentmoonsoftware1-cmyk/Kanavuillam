@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,53 +41,9 @@ class _HistoryScreenState extends State<HistoryScreen>
 
   bool _isLoading = false;
 
-  // Default demo plans as fallback
-  static const List<_FloorPlanModel> _defaultDemoPlans = [
-    _FloorPlanModel(
-      title: 'Floor Plan 01',
-      date: '12 Oct 2026',
-      price: '₹1',
-      iconVariant: 1,
-      features: ['3D', 'Vastu', 'Cost', 'Structural'],
-    ),
-    _FloorPlanModel(
-      title: 'Floor Plan 02',
-      date: '28 Sep 2026',
-      price: '₹1',
-      iconVariant: 2,
-      features: ['3D', 'Vastu', 'Cost'],
-    ),
-    _FloorPlanModel(
-      title: 'Floor Plan 03',
-      date: '15 Sep 2026',
-      price: '₹1',
-      iconVariant: 3,
-      features: ['3D', 'Vastu'],
-    ),
-    _FloorPlanModel(
-      title: 'Floor Plan 04',
-      date: '02 Aug 2026',
-      price: '₹1',
-      iconVariant: 1,
-      features: ['3D', 'Vastu', 'Cost', 'Structural'],
-    ),
-    _FloorPlanModel(
-      title: 'Floor Plan 05',
-      date: '19 Jul 2026',
-      price: '₹1',
-      iconVariant: 2,
-      features: ['3D', 'Vastu'],
-    ),
-    _FloorPlanModel(
-      title: 'Floor Plan 06',
-      date: '04 Jun 2026',
-      price: '₹1',
-      iconVariant: 3,
-      features: ['3D', 'Cost'],
-    ),
-  ];
-
   List<_FloorPlanModel> _floorPlans = [];
+  final Set<String> _expandedGroups = {};
+  String? _initializedDefaultGroupKey;
 
   static void clearCache() {
     _cachedPlans = null;
@@ -97,11 +53,11 @@ class _HistoryScreenState extends State<HistoryScreen>
   @override
   void initState() {
     super.initState();
-    // 4.8 seconds total sequence:
+    // 4.8 seconds physical folder dispensing sequence:
     // 1. Folder appears at center (0 - 580ms)
     // 2. Folder micro-hold (580 - 770ms)
     // 3. Folder glides UP to top position (770 - 1340ms)
-    // 4. Cards emerge from top pocket 1-by-1 and glide down (1340 - 4800ms)
+    // 4. Cards emerge from pocket and fall down in slow-mo from top to bottom (1340 - 4800ms)
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 4800),
@@ -153,10 +109,6 @@ class _HistoryScreenState extends State<HistoryScreen>
           .trim()
           .toLowerCase();
 
-      // Check if Google Play Store reviewer account
-      final isReviewer = email == 'playstore@kanavuillam.com' ||
-          email == 'reviewer@kanavuillam.com';
-
       if (email.isNotEmpty && email != 'unknown') {
         if (_cachedEmail != null && _cachedEmail != email) {
           _cachedPlans = null;
@@ -169,7 +121,7 @@ class _HistoryScreenState extends State<HistoryScreen>
             String rawName = p['name'] ?? 'KI_Project';
             String displayName = rawName;
             List<String> features = ['3D', 'Vastu', 'Cost', 'Structural'];
-            int amountVal = 1; // Standard plan package price
+            int amountVal = 699; // Standard plan package price
 
             if (rawName.contains('|')) {
               final parts = rawName.split('|');
@@ -210,8 +162,11 @@ class _HistoryScreenState extends State<HistoryScreen>
             }
 
             String dateStr = 'Recent';
+            DateTime? parsedDate;
             if (p['created_at'] != null) {
-              dateStr = _formatDate(p['created_at'].toString());
+              final rawCreated = p['created_at'].toString();
+              parsedDate = DateTime.tryParse(rawCreated)?.toLocal();
+              dateStr = _formatDate(rawCreated);
             }
 
             final int variant = ((index - 1) % 3) + 1;
@@ -223,6 +178,7 @@ class _HistoryScreenState extends State<HistoryScreen>
               price: '₹$amountVal',
               iconVariant: variant,
               features: features,
+              createdAt: parsedDate,
               raw: p,
             );
           }).toList();
@@ -233,17 +189,6 @@ class _HistoryScreenState extends State<HistoryScreen>
           if (mounted) {
             setState(() {
               _floorPlans = mapped;
-              _isLoading = false;
-            });
-          }
-          return;
-        } else if (isReviewer) {
-          // Provide sample plans only for Google Play Reviewer demo account
-          if (mounted) {
-            setState(() {
-              _floorPlans = List.from(_defaultDemoPlans);
-              _cachedPlans = _floorPlans;
-              _cachedEmail = email;
               _isLoading = false;
             });
           }
@@ -311,6 +256,9 @@ class _HistoryScreenState extends State<HistoryScreen>
       config = AppConfigProvider();
     }
     final isDark = config.isDarkMode;
+    final displayTitle = config.isTamil
+        ? item.title.replaceAll('Floor Plan', 'வரைபடம்')
+        : item.title;
 
     showModalBottomSheet(
       context: context,
@@ -350,7 +298,7 @@ class _HistoryScreenState extends State<HistoryScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  item.title,
+                  displayTitle,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
@@ -393,6 +341,14 @@ class _HistoryScreenState extends State<HistoryScreen>
               spacing: 8,
               runSpacing: 8,
               children: item.features.map((feat) {
+                final featMap = {
+                  '3D': '3D',
+                  'Vastu': 'வாஸ்து',
+                  'Cost': 'செலவு',
+                  'Structural': 'கட்டமைப்பு',
+                };
+                final displayFeat =
+                    config.isTamil ? (featMap[feat] ?? feat) : feat;
                 return Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -417,7 +373,7 @@ class _HistoryScreenState extends State<HistoryScreen>
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        feat,
+                        displayFeat,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -445,8 +401,8 @@ class _HistoryScreenState extends State<HistoryScreen>
                         SnackBar(
                           content: Text(
                             config.tr(
-                              'Opening ${item.title}...',
-                              '${item.title} திறக்கப்படுகிறது...',
+                              'Opening $displayTitle...',
+                              '$displayTitle திறக்கப்படுகிறது...',
                             ),
                             style: GoogleFonts.plusJakartaSans(),
                           ),
@@ -524,185 +480,241 @@ class _HistoryScreenState extends State<HistoryScreen>
       '$planCount வரைபடங்கள்',
     );
 
+    final List<_HistoryDisplayRow> displayRows =
+        _buildHistoryDisplayRows(config.isTamil);
+    final double rowsTotalHeight =
+        displayRows.fold(0.0, (sum, r) => sum + r.slotHeight);
+    final double contentHeight =
+        math.max(844.0, 256.0 + rowsTotalHeight + 40.0);
+
     return Scaffold(
       backgroundColor:
           isDark ? const Color(0xFF14171F) : const Color(0xFFE2E8F0),
       body: Center(
         child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
-                child: ClipRRect(
+          physics: const BouncingScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(40),
+              child: Container(
+                width: 390,
+                height: contentHeight,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: isDark
+                        ? [
+                            const Color(0xFF1B212F),
+                            const Color(0xFF11151E),
+                          ]
+                        : [
+                            const Color(0xFFE9EEF4),
+                            const Color(0xFFD8DFE9),
+                          ],
+                  ),
                   borderRadius: BorderRadius.circular(40),
-                  child: Container(
-                    width: 390,
-                    height: 844,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: isDark
-                            ? [
-                                const Color(0xFF1B212F),
-                                const Color(0xFF11151E),
-                              ]
-                            : [
-                                const Color(0xFFE9EEF4),
-                                const Color(0xFFD8DFE9),
-                              ],
-                      ),
-                      borderRadius: BorderRadius.circular(40),
-                      border: Border.all(
-                        color: isDark
-                            ? const Color(0xFF2C3545)
-                            : const Color(0xFFCBD5E1),
-                        width: 1.0,
-                      ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x331B212F),
-                          blurRadius: 36,
-                          offset: Offset(0, 16),
-                        ),
-                      ],
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0xFF2C3545)
+                        : const Color(0xFFCBD5E1),
+                    width: 1.0,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x331B212F),
+                      blurRadius: 36,
+                      offset: Offset(0, 16),
                     ),
-                    child: AnimatedBuilder(
-                      animation: _controller,
-                      builder: (context, _) {
-                        final double progress = _controller.value;
+                  ],
+                ),
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, _) {
+                    final double progress = _controller.value;
 
-                        // ─── STAGE 1, 2, 3: FOLDER ENTRANCE & GLIDE TO TOP ────────
-                        const double centerTop = (844.0 - 190.0) / 2.0; // 327.0
-                        const double finalTop = 52.0; // Header resting position
+                    // ─── STAGE 1, 2, 3: FOLDER ENTRANCE & GLIDE TO TOP ────────
+                    const double centerTop = (844.0 - 190.0) / 2.0; // 327.0
+                    const double finalTop = 52.0; // Header resting position
 
-                        double folderTop;
-                        double folderOpacity;
-                        double folderScale;
+                    double folderTop;
+                    double folderOpacity;
+                    double folderScale;
 
-                        if (progress <= 0.12) {
-                          final t = (progress / 0.12).clamp(0.0, 1.0);
-                          final curve = Curves.easeOutCubic.transform(t);
-                          folderTop = centerTop;
-                          folderOpacity = curve;
-                          folderScale = 0.92 + (0.08 * curve);
-                        } else if (progress <= 0.16) {
-                          folderTop = centerTop;
-                          folderOpacity = 1.0;
-                          folderScale = 1.0;
-                        } else if (progress <= 0.28) {
-                          final t = ((progress - 0.16) / (0.28 - 0.16))
-                              .clamp(0.0, 1.0);
-                          final curve =
-                              const Cubic(0.20, 1.0, 0.30, 1.0).transform(t);
-                          folderTop =
-                              centerTop - ((centerTop - finalTop) * curve);
-                          folderOpacity = 1.0;
-                          folderScale = 1.0;
-                        } else {
-                          folderTop = finalTop;
-                          folderOpacity = 1.0;
-                          folderScale = 1.0;
-                        }
+                    if (progress <= 0.12) {
+                      final t = (progress / 0.12).clamp(0.0, 1.0);
+                      final curve = Curves.easeOutCubic.transform(t);
+                      folderTop = centerTop;
+                      folderOpacity = curve;
+                      folderScale = 0.92 + (0.08 * curve);
+                    } else if (progress <= 0.16) {
+                      folderTop = centerTop;
+                      folderOpacity = 1.0;
+                      folderScale = 1.0;
+                    } else if (progress <= 0.28) {
+                      final t =
+                          ((progress - 0.16) / (0.28 - 0.16)).clamp(0.0, 1.0);
+                      final curve =
+                          const Cubic(0.20, 1.0, 0.30, 1.0).transform(t);
+                      folderTop = centerTop - ((centerTop - finalTop) * curve);
+                      folderOpacity = 1.0;
+                      folderScale = 1.0;
+                    } else {
+                      folderTop = finalTop;
+                      folderOpacity = 1.0;
+                      folderScale = 1.0;
+                    }
 
-                        final int displayCount =
-                            math.min(_floorPlans.length, 6);
+                    final int visiblePlanCount =
+                        displayRows.where((r) => r.plan != null).length;
+                    final int animatedCount = math.min(visiblePlanCount, 6);
 
-                        // ─── STAGE 4: 1-BY-1 CARDS DISPENSE (AFTER FOLDER REACHES TOP) ───
-                        final List<Widget> dockedCardWidgets = [];
-                        final List<Widget> pocketCardWidgets = [];
-                        final List<Widget> descendingCardWidgets = [];
+                    // ─── STAGE 4: CARDS DISPENSE (FALLING DOWN FROM TOP TO BOTTOM) ───
+                    final List<Widget> dockedCardWidgets = [];
+                    final List<Widget> pocketCardWidgets = [];
+                    final List<Widget> descendingCardWidgets = [];
 
-                        for (int index = 0; index < displayCount; index++) {
-                          final item = _floorPlans[index];
-                          final double restingTop = 256.0 + (index * 64.0);
+                    double currentTop = 256.0;
+                    int planAnimIndex = 0;
 
-                          // Sequential 1-by-1 cadence with zero overlap:
-                          final double cardStart = 0.28 + (index * 0.115);
-                          const double riseDuration =
-                              0.040; // ~192ms: Rises UP out of pocket
-                          const double descendDuration =
-                              0.075; // ~360ms: Glides DOWN in slow-mo
-                          final double riseEnd = cardStart + riseDuration;
-                          final double cardEnd = riseEnd + descendDuration;
+                    for (final row in displayRows) {
+                      final double restingTop = currentTop;
+                      currentTop += row.slotHeight;
 
-                          if (progress < cardStart) {
-                            continue;
-                          } else if (progress < riseEnd) {
-                            // ─── PHASE 1: RISING UP OUT OF FOLDER POCKET ───
-                            // Layer 3 (BEHIND Front Panel) -> "History" is NEVER covered!
-                            final double t =
-                                ((progress - cardStart) / riseDuration)
-                                    .clamp(0.0, 1.0);
-                            final double curve =
-                                Curves.easeOutCubic.transform(t);
-
-                            final double insideTop = folderTop + 30.0;
-                            final double peakTop = folderTop - 34.0;
-
-                            final double cardTop =
-                                insideTop - ((insideTop - peakTop) * curve);
-                            final double cardScale = 0.93 + (0.07 * curve);
-                            final double cardOpacity =
-                                (t / 0.20).clamp(0.0, 1.0);
-
-                            pocketCardWidgets.add(
-                              Positioned(
-                                top: cardTop,
-                                left: 20,
-                                width: 350,
-                                height: 58,
-                                child: Opacity(
-                                  opacity: cardOpacity,
-                                  child: Transform.scale(
-                                    scale: cardScale,
-                                    child: _buildFloorPlanCard(item,
-                                        isDark: isDark),
-                                  ),
+                      if (row.group != null) {
+                        final group = row.group!;
+                        final double headerOpacity =
+                            ((progress - 0.25) / 0.12).clamp(0.0, 1.0);
+                        if (headerOpacity > 0.0) {
+                          dockedCardWidgets.add(
+                            Positioned(
+                              top: restingTop,
+                              left: 20,
+                              width: 350,
+                              height: 44,
+                              child: Opacity(
+                                opacity: headerOpacity,
+                                child: _buildGroupHeader(
+                                  group: group,
+                                  isDark: isDark,
+                                  isTamil: config.isTamil,
                                 ),
                               ),
-                            );
-                          } else if (progress < cardEnd) {
-                            // ─── PHASE 2: GLIDING DOWN IN FRONT OF FOLDER ───
-                            // Layer 5 (IN FRONT OF Front Panel) -> Glides down over front
-                            final double t =
-                                ((progress - riseEnd) / descendDuration)
-                                    .clamp(0.0, 1.0);
-                            final double curve =
-                                Curves.easeOutCubic.transform(t);
+                            ),
+                          );
+                        }
+                        continue;
+                      }
 
-                            final double peakTop = folderTop - 34.0;
-                            final double cardTop =
-                                peakTop + ((restingTop - peakTop) * curve);
-                            final double cardScale = 1.02 - (0.02 * curve);
+                      final item = row.plan!;
+                      final int index = planAnimIndex++;
 
-                            descendingCardWidgets.add(
-                              Positioned(
-                                top: cardTop,
-                                left: 20,
-                                width: 350,
-                                height: 58,
+                      if (index < animatedCount) {
+                        // Sequential 1-by-1 cadence with pocket rise & fall:
+                        final double cardStart = 0.28 + (index * 0.115);
+                        const double riseDuration =
+                            0.040; // ~192ms: Rises UP out of pocket
+                        const double descendDuration =
+                            0.075; // ~360ms: Glides DOWN in slow-mo
+                        final double riseEnd = cardStart + riseDuration;
+                        final double cardEnd = riseEnd + descendDuration;
+
+                        if (progress < cardStart) {
+                          continue;
+                        } else if (progress < riseEnd) {
+                          // ─── PHASE 1: RISING UP OUT OF FOLDER POCKET ───
+                          final double t =
+                              ((progress - cardStart) / riseDuration)
+                                  .clamp(0.0, 1.0);
+                          final double curve = Curves.easeOutCubic.transform(t);
+
+                          final double insideTop = folderTop + 30.0;
+                          final double peakTop = folderTop - 34.0;
+
+                          final double cardTop =
+                              insideTop - ((insideTop - peakTop) * curve);
+                          final double cardScale = 0.93 + (0.07 * curve);
+                          final double cardOpacity = (t / 0.20).clamp(0.0, 1.0);
+
+                          pocketCardWidgets.add(
+                            Positioned(
+                              top: cardTop,
+                              left: 20,
+                              width: 350,
+                              height: 58,
+                              child: Opacity(
+                                opacity: cardOpacity,
                                 child: Transform.scale(
                                   scale: cardScale,
-                                  child: GestureDetector(
-                                    onTap: () => _showProjectDetails(item),
-                                    behavior: HitTestBehavior.opaque,
-                                    child: _buildFloorPlanCard(
-                                      item,
-                                      isElevated: true,
-                                      isDark: isDark,
-                                    ),
+                                  child:
+                                      _buildFloorPlanCard(item, isDark: isDark),
+                                ),
+                              ),
+                            ),
+                          );
+                        } else if (progress < cardEnd) {
+                          // ─── PHASE 2: GLIDING DOWN IN FRONT OF FOLDER (FALL EFFECT) ───
+                          final double t =
+                              ((progress - riseEnd) / descendDuration)
+                                  .clamp(0.0, 1.0);
+                          final double curve = Curves.easeOutCubic.transform(t);
+
+                          final double peakTop = folderTop - 34.0;
+                          final double cardTop =
+                              peakTop + ((restingTop - peakTop) * curve);
+                          final double cardScale = 1.02 - (0.02 * curve);
+
+                          descendingCardWidgets.add(
+                            Positioned(
+                              top: cardTop,
+                              left: 20,
+                              width: 350,
+                              height: 58,
+                              child: Transform.scale(
+                                scale: cardScale,
+                                child: GestureDetector(
+                                  onTap: () => _showProjectDetails(item),
+                                  behavior: HitTestBehavior.opaque,
+                                  child: _buildFloorPlanCard(
+                                    item,
+                                    isElevated: true,
+                                    isDark: isDark,
                                   ),
                                 ),
                               ),
-                            );
-                          } else {
-                            // ─── PHASE 3: DOCKED AT DESIGNATED ROW ───
-                            dockedCardWidgets.add(
-                              Positioned(
-                                top: restingTop,
-                                left: 20,
-                                width: 350,
-                                height: 58,
+                            ),
+                          );
+                        } else {
+                          // ─── PHASE 3: DOCKED AT DESIGNATED ROW ───
+                          dockedCardWidgets.add(
+                            Positioned(
+                              top: restingTop,
+                              left: 20,
+                              width: 350,
+                              height: 58,
+                              child: GestureDetector(
+                                onTap: () => _showProjectDetails(item),
+                                behavior: HitTestBehavior.opaque,
+                                child:
+                                    _buildFloorPlanCard(item, isDark: isDark),
+                              ),
+                            ),
+                          );
+                        }
+                      } else {
+                        // Projects beyond the first 6: smoothly fade in as previous cards dock
+                        final double extraOpacity =
+                            ((progress - 0.85) / 0.15).clamp(0.0, 1.0);
+                        if (extraOpacity > 0.0) {
+                          dockedCardWidgets.add(
+                            Positioned(
+                              top: restingTop,
+                              left: 20,
+                              width: 350,
+                              height: 58,
+                              child: Opacity(
+                                opacity: extraOpacity,
                                 child: GestureDetector(
                                   onTap: () => _showProjectDetails(item),
                                   behavior: HitTestBehavior.opaque,
@@ -710,73 +722,75 @@ class _HistoryScreenState extends State<HistoryScreen>
                                       _buildFloorPlanCard(item, isDark: isDark),
                                 ),
                               ),
-                            );
-                          }
+                            ),
+                          );
                         }
+                      }
+                    }
 
-                        return Stack(
-                          children: [
-                            // ─── 1. DOCKED CARDS (Resting below folder) ─────────
-                            ...dockedCardWidgets,
+                    return Stack(
+                      children: [
+                        // ─── 1. DOCKED CARDS (Resting below folder) ─────────
+                        ...dockedCardWidgets,
 
-                            // ─── 2. FOLDER BACK PANEL + BLUEPRINT PAPERS ───────
-                            Positioned(
-                              top: folderTop,
-                              left: 20,
-                              width: 350,
-                              height: 190,
-                              child: Opacity(
-                                opacity: folderOpacity,
-                                child: Transform.scale(
-                                  scale: folderScale,
-                                  child: _buildFolderBack(isDark: isDark),
-                                ),
+                        // ─── 2. FOLDER BACK PANEL + BLUEPRINT PAPERS ───────
+                        Positioned(
+                          top: folderTop,
+                          left: 20,
+                          width: 350,
+                          height: 190,
+                          child: Opacity(
+                            opacity: folderOpacity,
+                            child: Transform.scale(
+                              scale: folderScale,
+                              child: _buildFolderBack(isDark: isDark),
+                            ),
+                          ),
+                        ),
+
+                        // ─── 3. CARDS RISING INSIDE POCKET (BEHIND Front Flap!)
+                        ...pocketCardWidgets,
+
+                        // ─── 4. FOLDER FRONT PANEL (The Slate Flap) ─────────
+                        Positioned(
+                          top: folderTop,
+                          left: 20,
+                          width: 350,
+                          height: 190,
+                          child: Opacity(
+                            opacity: folderOpacity,
+                            child: Transform.scale(
+                              scale: folderScale,
+                              child: _buildFolderFront(
+                                countSubtitle,
+                                config: config,
+                                isDark: isDark,
                               ),
                             ),
+                          ),
+                        ),
 
-                            // ─── 3. CARDS RISING INSIDE POCKET (BEHIND Front Flap!)
-                            ...pocketCardWidgets,
+                        // ─── 5. EMPTY STATE (When user has 0 floor plans) ───
+                        if (_floorPlans.isEmpty && progress > 0.25)
+                          Positioned(
+                            top: folderTop + 205,
+                            left: 20,
+                            width: 350,
+                            child: _buildEmptyHistoryState(config, isDark),
+                          ),
 
-                            // ─── 4. FOLDER FRONT PANEL (The Slate Flap) ─────────
-                            Positioned(
-                              top: folderTop,
-                              left: 20,
-                              width: 350,
-                              height: 190,
-                              child: Opacity(
-                                opacity: folderOpacity,
-                                child: Transform.scale(
-                                  scale: folderScale,
-                                  child: _buildFolderFront(
-                                    countSubtitle,
-                                    config: config,
-                                    isDark: isDark,
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            // ─── 5. EMPTY STATE (When user has 0 floor plans) ───
-                            if (_floorPlans.isEmpty && progress > 0.25)
-                              Positioned(
-                                top: folderTop + 205,
-                                left: 20,
-                                width: 350,
-                                child: _buildEmptyHistoryState(config, isDark),
-                              ),
-
-                            // ─── 6. ACTIVE DESCENDING CARDS (IN FRONT OF Front Flap!)
-                            ...descendingCardWidgets,
-                          ],
-                        );
-                      },
-                    ),
-                  ),
+                        // ─── 6. ACTIVE DESCENDING CARDS (IN FRONT OF Front Flap!)
+                        ...descendingCardWidgets,
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
           ),
-        );
+        ),
+      ),
+    );
   }
 
   // ─── EMPTY STATE (When user has 0 floor plans) ─────────────────────────
@@ -1221,6 +1235,16 @@ class _HistoryScreenState extends State<HistoryScreen>
     bool isElevated = false,
     required bool isDark,
   }) {
+    AppConfigProvider config;
+    try {
+      config = context.watch<AppConfigProvider>();
+    } catch (_) {
+      config = AppConfigProvider();
+    }
+    final displayTitle = config.isTamil
+        ? item.title.replaceAll('Floor Plan', 'வரைபடம்')
+        : item.title;
+
     return Container(
       width: 350,
       height: 58,
@@ -1258,10 +1282,14 @@ class _HistoryScreenState extends State<HistoryScreen>
                   shape: BoxShape.circle,
                 ),
                 child: Center(
-                  child: CustomPaint(
-                    size: const Size(18, 18),
-                    painter:
-                        _BlueprintLayoutIconPainter(variant: item.iconVariant),
+                  child: Icon(
+                    item.iconVariant == 1
+                        ? Icons.grid_view_rounded
+                        : (item.iconVariant == 2
+                            ? Icons.view_quilt_rounded
+                            : Icons.dashboard_rounded),
+                    size: 19,
+                    color: const Color(0xFFE58A18),
                   ),
                 ),
               ),
@@ -1271,7 +1299,7 @@ class _HistoryScreenState extends State<HistoryScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.title,
+                    displayTitle,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -1307,15 +1335,245 @@ class _HistoryScreenState extends State<HistoryScreen>
       ),
     );
   }
+
+  // ─── SMART WEEK / MONTH GROUPING ──────────────────────────────────────────
+  List<_HistoryDisplayRow> _buildHistoryDisplayRows(bool isTamil) {
+    if (_floorPlans.isEmpty) return [];
+
+    final datedPlans = _floorPlans
+        .where((p) => p.createdAt != null)
+        .map((p) => p.createdAt!)
+        .toList();
+
+    if (datedPlans.isEmpty) {
+      return _floorPlans
+          .map((p) => _HistoryDisplayRow(plan: p, slotHeight: 64.0))
+          .toList();
+    }
+
+    datedPlans.sort();
+    final DateTime earliest = datedPlans.first;
+    final DateTime latest = datedPlans.last;
+    final int spanDays = latest.difference(earliest).inDays;
+
+    // 1. Within 1 week (<= 6 days span): keep cards flat directly without headers
+    if (spanDays < 7) {
+      return _floorPlans
+          .map((p) => _HistoryDisplayRow(plan: p, slotHeight: 64.0))
+          .toList();
+    }
+
+    // 2. More than 1 week (< 30 days): group by Week 1, Week 2, ... (latest on top)
+    // 3. 1 month or more (>= 30 days): group by Month (latest on top)
+    final bool useMonths = spanDays >= 30;
+    final Map<String, List<_FloorPlanModel>> buckets = {};
+    final Map<String, String> bucketTitles = {};
+    final Map<String, int> bucketSortKeys = {};
+
+    const monthNames = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    const tamilMonths = [
+      'ஜனவரி',
+      'பிப்ரவரி',
+      'மார்ச்',
+      'ஏப்ரல்',
+      'மே',
+      'ஜூன்',
+      'ஜூலை',
+      'ஆகஸ்ட்',
+      'செப்டம்பர்',
+      'அக்டோபர்',
+      'நவம்பர்',
+      'டிசம்பர்',
+    ];
+
+    for (final plan in _floorPlans) {
+      final dt = plan.createdAt ?? latest;
+      if (useMonths) {
+        final key = '${dt.year}-${dt.month.toString().padLeft(2, '0')}';
+        buckets.putIfAbsent(key, () => []).add(plan);
+        final mLabel = isTamil
+            ? '${tamilMonths[dt.month - 1]} ${dt.year}'
+            : '${monthNames[dt.month - 1]} ${dt.year}';
+        bucketTitles[key] = mLabel;
+        bucketSortKeys[key] = dt.year * 100 + dt.month;
+      } else {
+        final int weekNum = (dt.difference(earliest).inDays ~/ 7) + 1;
+        final key = 'week_$weekNum';
+        buckets.putIfAbsent(key, () => []).add(plan);
+        bucketTitles[key] = isTamil ? 'வாரம் $weekNum' : 'Week $weekNum';
+        bucketSortKeys[key] = weekNum;
+      }
+    }
+
+    final sortedKeys = buckets.keys.toList()
+      ..sort(
+          (a, b) => (bucketSortKeys[b] ?? 0).compareTo(bucketSortKeys[a] ?? 0));
+
+    // Only 1 distinct group? Show cards flat
+    if (sortedKeys.length <= 1) {
+      return _floorPlans
+          .map((p) => _HistoryDisplayRow(plan: p, slotHeight: 64.0))
+          .toList();
+    }
+
+    final String newestKey = sortedKeys.first;
+    final String initSignature = '${sortedKeys.length}_$newestKey';
+    if (_initializedDefaultGroupKey != initSignature) {
+      _expandedGroups
+        ..clear()
+        ..add(newestKey); // Only the latest Week/Month opens by default
+      _initializedDefaultGroupKey = initSignature;
+    }
+
+    final List<_HistoryDisplayRow> rows = [];
+    for (final key in sortedKeys) {
+      final items = buckets[key]!;
+      final isExpanded = _expandedGroups.contains(key);
+      final group = _HistoryGroup(
+        key: key,
+        title: bucketTitles[key]!,
+        count: items.length,
+        isExpanded: isExpanded,
+      );
+      rows.add(_HistoryDisplayRow(group: group, slotHeight: 50.0));
+      if (isExpanded) {
+        for (final p in items) {
+          rows.add(_HistoryDisplayRow(plan: p, slotHeight: 64.0));
+        }
+      }
+    }
+    return rows;
+  }
+
+  Widget _buildGroupHeader({
+    required _HistoryGroup group,
+    required bool isDark,
+    required bool isTamil,
+  }) {
+    final bg = isDark
+        ? const Color(0xFF1E293B)
+        : const Color(0xFFFCFDFF);
+    final border = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final textPrimary = isDark ? Colors.white : const Color(0xFF1B212F);
+    final textSecondary =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          if (_expandedGroups.contains(group.key)) {
+            _expandedGroups.remove(group.key);
+          } else {
+            _expandedGroups.add(group.key);
+          }
+        });
+      },
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: border),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              group.isExpanded
+                  ? Icons.keyboard_arrow_down_rounded
+                  : Icons.keyboard_arrow_right_rounded,
+              size: 20,
+              color: group.isExpanded ? textPrimary : textSecondary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                group.title,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: textPrimary,
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF0F172A)
+                    : (group.isExpanded
+                        ? const Color(0xFF1B212F)
+                        : const Color(0xFFF1F5F9)),
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: Text(
+                isTamil
+                    ? '${group.count} திட்டங்கள்'
+                    : '${group.count} ${group.count == 1 ? "plan" : "plans"}',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: isDark
+                      ? (group.isExpanded ? Colors.white : textSecondary)
+                      : (group.isExpanded ? Colors.white : textSecondary),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 // ─── MODEL CLASS ─────────────────────────────────────────────────────────────
+class _HistoryGroup {
+  final String key;
+  final String title;
+  final int count;
+  final bool isExpanded;
+
+  const _HistoryGroup({
+    required this.key,
+    required this.title,
+    required this.count,
+    required this.isExpanded,
+  });
+}
+
+class _HistoryDisplayRow {
+  final _HistoryGroup? group;
+  final _FloorPlanModel? plan;
+  final double slotHeight;
+
+  const _HistoryDisplayRow({
+    this.group,
+    this.plan,
+    required this.slotHeight,
+  });
+}
+
 class _FloorPlanModel {
   final String title;
   final String date;
   final String price;
   final int iconVariant;
   final List<String> features;
+  final DateTime? createdAt;
   final Map<String, dynamic>? raw;
 
   const _FloorPlanModel({
@@ -1324,6 +1582,7 @@ class _FloorPlanModel {
     required this.price,
     required this.iconVariant,
     required this.features,
+    this.createdAt,
     this.raw,
   });
 }
@@ -1352,98 +1611,4 @@ class _FolderTabPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-// ─── BLUEPRINT ICONS PAINTER ─────────────────────────────────────────────────
-class _BlueprintLayoutIconPainter extends CustomPainter {
-  final int variant;
-
-  _BlueprintLayoutIconPainter({required this.variant});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final strokePaint = Paint()
-      ..color = const Color(0xFFE58A18)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final double w = size.width;
-    final double h = size.height;
-
-    switch (variant) {
-      case 1:
-        // Outer room boundary
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(1, 1, w - 2, h - 2),
-            const Radius.circular(2.5),
-          ),
-          strokePaint,
-        );
-        // Vertical dividing partition
-        canvas.drawLine(
-          Offset(w * 0.45, 1),
-          Offset(w * 0.45, h - 1),
-          strokePaint,
-        );
-        // Horizontal interior wall
-        canvas.drawLine(
-          Offset(w * 0.45, h * 0.55),
-          Offset(w - 1, h * 0.55),
-          strokePaint,
-        );
-        break;
-
-      case 2:
-        // L-shaped floor layout
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(1, 1, w - 2, h - 2),
-            const Radius.circular(2.5),
-          ),
-          strokePaint,
-        );
-        // Horizontal hall split
-        canvas.drawLine(
-          Offset(1, h * 0.5),
-          Offset(w - 1, h * 0.5),
-          strokePaint,
-        );
-        // Vertical room partition in top half
-        canvas.drawLine(
-          Offset(w * 0.5, 1),
-          Offset(w * 0.5, h * 0.5),
-          strokePaint,
-        );
-        break;
-
-      case 3:
-      default:
-        // 4-Quadrant architectural grid
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(1, 1, w - 2, h - 2),
-            const Radius.circular(2.5),
-          ),
-          strokePaint,
-        );
-        canvas.drawLine(
-          Offset(w * 0.5, 1),
-          Offset(w * 0.5, h - 1),
-          strokePaint,
-        );
-        canvas.drawLine(
-          Offset(1, h * 0.5),
-          Offset(w - 1, h * 0.5),
-          strokePaint,
-        );
-        break;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _BlueprintLayoutIconPainter oldDelegate) =>
-      oldDelegate.variant != variant;
 }

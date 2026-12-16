@@ -1,5 +1,6 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -8,8 +9,13 @@ import 'core/theme/app_colors.dart';
 import 'screens/welcome_screen.dart';
 import 'services/alert_service.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Enable Immersive Sticky Mode:
+  // Hides the 3-button phone navigation bar so it does not overlap with in-app buttons.
+  // Swiping from the edge shows the system buttons temporarily without shifting the layout.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
   // Route uncaught Flutter framework/widget exceptions to Discord #errors
   FlutterError.onError = (details) {
@@ -33,8 +39,33 @@ void main() {
   );
 }
 
-class PlanXApp extends StatelessWidget {
+class PlanXApp extends StatefulWidget {
   const PlanXApp({super.key});
+
+  @override
+  State<PlanXApp> createState() => _PlanXAppState();
+}
+
+class _PlanXAppState extends State<PlanXApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,15 +83,26 @@ class PlanXApp extends StatelessWidget {
           primary: AppColors.amber,
           surface: AppColors.card,
         ),
-        textTheme: GoogleFonts.plusJakartaSansTextTheme(
-          const TextTheme(
-            bodyMedium: TextStyle(color: AppColors.deepInk),
-          ),
+        fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
+        textTheme: const TextTheme(
+          bodyMedium: TextStyle(color: AppColors.deepInk),
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.transparent,
           elevation: 0,
           iconTheme: IconThemeData(color: AppColors.deepInk),
+        ),
+        snackBarTheme: const SnackBarThemeData(
+          backgroundColor: Color(0xFF1B212F),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+          ),
+          contentTextStyle: TextStyle(
+            color: Colors.white,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
       darkTheme: ThemeData(
@@ -70,15 +112,26 @@ class PlanXApp extends StatelessWidget {
           primary: AppColors.amber,
           surface: Color(0xFF1D2128),
         ),
-        textTheme: GoogleFonts.plusJakartaSansTextTheme(
-          const TextTheme(
-            bodyMedium: TextStyle(color: Color(0xFFCDD6E0)),
-          ),
+        fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
+        textTheme: const TextTheme(
+          bodyMedium: TextStyle(color: Color(0xFFCDD6E0)),
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.transparent,
           elevation: 0,
           iconTheme: IconThemeData(color: Color(0xFFCDD6E0)),
+        ),
+        snackBarTheme: const SnackBarThemeData(
+          backgroundColor: Color(0xFF1E293B),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+          ),
+          contentTextStyle: TextStyle(
+            color: Colors.white,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
       builder: (context, child) => ResponsiveBreakpoints.builder(

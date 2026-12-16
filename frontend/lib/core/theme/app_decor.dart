@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
@@ -73,7 +73,8 @@ class AppDecor {
       );
 
   /// Backwards-compatible alias for amberButton
-  static BoxDecoration orangeButton({double radius = 100}) => amberButton(radius: radius);
+  static BoxDecoration orangeButton({double radius = 100}) =>
+      amberButton(radius: radius);
 
   /// Focus / Selected item border (1.5px amber outline)
   static Border selectedBorder = Border.all(
@@ -190,7 +191,8 @@ class AppDecor {
                 height: 22,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.onAmberInk),
+                  valueColor:
+                      AlwaysStoppedAnimation<Color>(AppColors.onAmberInk),
                 ),
               )
             else ...[
