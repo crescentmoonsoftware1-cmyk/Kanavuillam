@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download Kanavu Illam - Android &amp; iOS</title>
+  <meta name="description" content="Download Kanavu Illam for 3D Floor Plan Visualization, Vastu Analysis, Cost Estimation, and Structural Audit on Android and iOS.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --border-subtle: #E2E8F0;
+      --text-heading: #0F172A;
+      --text-body: #334155;
+      --text-muted: #64748B;
+      --amber-500: #F59E0B;
+      --amber-600: #D97706;
+      --amber-700: #B45309;
+      --amber-50: #FFFBEB;
+      --amber-border: #FDE68A;
+      --shadow-lg: 0 12px 32px -8px rgba(15, 23, 42, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top center, #FFFBEB 0%, #F8FAFC 55%);
+      color: var(--text-body);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .logo-wrap {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      border: 1px solid var(--border-subtle);
+      background: #FFFFFF;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--amber-50);
+      color: var(--amber-700);
+      border: 1px solid var(--amber-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-heading);
+      letter-spacing: -0.4px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .status-banner {
+      display: none;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E40AF;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .store-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .store-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .store-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-android {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+    }
+
+    .btn-android:hover {
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24);
+    }
+
+    .btn-ios {
+      background: linear-gradient(135deg, #E88D10 0%, #D67300 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(214, 115, 0, 0.24);
+    }
+
+    .btn-ios:hover {
+      box-shadow: 0 8px 20px rgba(214, 115, 0, 0.30);
+    }
+
+    .btn-disabled {
+      background: #F1F5F9;
+      color: #64748B;
+      border: 1px dashed #CBD5E1;
+      box-shadow: none;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .btn-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .btn-text {
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .footer-note a {
+      color: var(--amber-700);
+      font-weight: 600;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <div class="logo-wrap">
+      <img src="logo.png" alt="Kanavu Illam Logo" onerror="this.style.display='none'">
+    </div>
+    <span class="badge">KANAVU ILLAM APP</span>
+    <h1>Download Kanavu Illam</h1>
+    <p class="subtitle">Instant 3D Floor Plan, Vastu Analysis, Cost Estimation &amp; Structural Audit for your dream home.</p>
+
+    <div id="statusBanner" class="status-banner"></div>
+
+    <div class="store-buttons">
+      <a id="androidBtn" class="store-btn btn-android"
+        href="https://play.google.com/store/apps/details?id=in.kanavuillam.app">
+        <span style="font-size: 22px;">&#9654;</span>
+        <span class="btn-text">
+          <span class="btn-sub">GET IT ON</span>
+          Google Play
+        </span>
+      </a>
+
+      <a id="iosBtn" class="store-btn btn-ios" href="#">
+        <span style="font-size: 22px;">&#63743;</span>
+        <span class="btn-text">
+          <span class="btn-sub" id="iosBtnSub">DOWNLOAD ON THE</span>
+          <span id="iosBtnLabel">App Store</span>
+        </span>
+      </a>
+    </div>
+
+    <p class="footer-note">
+      If you are not redirected automatically, tap your store above.<br>
+      <a href="/">Visit kanavuillam.in</a>
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      // ── Store URLs ──────────────────────────────────────────────────────────
+      const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=in.kanavuillam.app';
+      // TODO: Paste your Apple App Store URL once live (e.g. 'https://apps.apple.com/app/id6740000000')
+      const IOS_APP_STORE_URL = '';
+
+      const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      const statusBanner = document.getElementById('statusBanner');
+      const iosBtn = document.getElementById('iosBtn');
+      const iosBtnSub = document.getElementById('iosBtnSub');
+      const iosBtnLabel = document.getElementById('iosBtnLabel');
+
+      if (!IOS_APP_STORE_URL) {
+        iosBtn.classList.remove('btn-ios');
+        iosBtn.classList.add('btn-disabled');
+        iosBtnSub.textContent = 'COMING SOON ON';
+        iosBtnLabel.textContent = 'Apple App Store';
+      } else {
+        iosBtn.href = IOS_APP_STORE_URL;
+      }
+
+      if (isAndroid) {
+        statusBanner.style.display = 'block';
+        statusBanner.textContent = 'Redirecting to Google Play Store...';
+        window.location.replace(PLAY_STORE_URL);
+      } else if (isIOS) {
+        if (IOS_APP_STORE_URL) {
+          statusBanner.style.display = 'block';
+          statusBanner.textContent = 'Redirecting to Apple App Store...';
+          window.location.replace(IOS_APP_STORE_URL);
+        } else {
+          statusBanner.style.display = 'block';
+          statusBanner.textContent = 'iOS App Store version is launching soon!';
+        }
+      }
+    })();
+  </script>
+</body>
+
+</html>
